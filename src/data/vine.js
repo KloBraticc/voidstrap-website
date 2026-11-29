@@ -1,7 +1,7 @@
 export default {
   words: [
     "Voidstrap",
-    "Another day of a Bloxstrap fork",
+    "Another day of a Corestrap (formerly Bloxstrap) fork",
     "simple YET advanced",
     "the most ADVANCED customization ever",
     "way more control",

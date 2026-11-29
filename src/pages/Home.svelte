@@ -30,7 +30,7 @@
   <section class="hero" class:ready>
     <div class="hero-bg" aria-hidden="true"></div>
     <div class="hero-inner">
-      <p class="tag">Another day of a Bloxstrap fork, <em>just with way more control.</em></p>
+      <p class="tag">Another day of a Corestrap (formerly Bloxstrap) fork, <em>just with way more control.</em></p>
       <div class="cta">
         <Button variant="solid" icon="download" href={links.releases}>Download</Button>
         <Button variant="ghost" icon="terminal" onclick={() => installDialog.showModal()}>Install command</Button>

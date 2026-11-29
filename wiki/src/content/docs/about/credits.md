@@ -7,7 +7,7 @@ description: The projects Voidstrap builds on, and how it is licensed.
 
 | Project | Role |
 | --- | --- |
-| [Bloxstrap](https://github.com/bloxstraplabs/bloxstrap) by pizzaboxer | The base of Voidstrap |
+| [Corestrap (formerly Bloxstrap)](https://github.com/selvoxel/corestrap) by pizzaboxer | The base of Voidstrap |
 | [Fishstrap](https://github.com/fishstrap/fishstrap) by returnrqt | License preserved below |
 | [WPF UI](https://github.com/lepoco/wpfui) by lepoco | The UI library, through a fork |
 
@@ -42,7 +42,7 @@ Voidstrap's own code uses the MIT License. Third party code, fonts, artwork and 
 | Project | License | Copyright |
 | --- | --- | --- |
 | Voidstrap | MIT | © 2026 Bratic |
-| Bloxstrap | MIT | © 2022 pizzaboxer |
+| Corestrap (formerly Bloxstrap) | MIT | © 2022 pizzaboxer |
 | Fishstrap | MIT | © 2025 returnrqt |
 
 The full list is in [THIRD-PARTY-NOTICES.txt](https://github.com/KloBraticc/Voidstrap/blob/main/THIRD-PARTY-NOTICES.txt).

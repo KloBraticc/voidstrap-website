@@ -3,7 +3,7 @@ title: Window control for game developers
 description: Move, resize, retitle and fade the Roblox window from your own game with a few lines of Luau.
 ---
 
-Window control lets your game change the player's Roblox window: move and resize it, remove its border, change its title and make it see through. It uses the same `[BloxstrapRPC]` message format as Bloxstrap and Funkstrap, so games written for Funkstrap work in Voidstrap too.
+Window control lets your game change the player's Roblox window: move and resize it, remove its border, change its title and make it see through. It uses the same `[BloxstrapRPC]` message format as Corestrap (formerly Bloxstrap) and Funkstrap, so games written for Funkstrap work in Voidstrap too.
 
 :::note
 Window control only works on Windows. Players must turn on **Integrations › Window Control › Allow window control** (it is off by default) and activity tracking. Everything resets when they leave your game.
