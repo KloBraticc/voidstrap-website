@@ -1,5 +1,5 @@
 <script>
-  import Button from "./Button.svelte";
+  import DownloadMenu from "./DownloadMenu.svelte";
   import { links } from "../data/site.js";
 
   const drawer = [
@@ -27,7 +27,7 @@
 <div class="topwrap">
   <header class="topbar">
     <div class="actions">
-      <span class="get"><Button href={links.releases} variant="solid" icon="download">Download</Button></span>
+      <span class="get"><DownloadMenu /></span>
       <button class="menu" aria-expanded={menuOpen} aria-controls="drawer" onclick={() => (menuOpen = !menuOpen)}>
         <span class="bars" class:x={menuOpen}><i></i><i></i><i></i></span>
         <span>Menu</span>
