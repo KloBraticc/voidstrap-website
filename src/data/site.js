@@ -1,4 +1,5 @@
 export const links = {
+  repo: "KloBraticc/Voidstrap",
   github: "https://github.com/KloBraticc/Voidstrap",
   releases: "https://github.com/KloBraticc/Voidstrap/releases/latest",
   contributors: "https://github.com/KloBraticc/Voidstrap/graphs/contributors",
