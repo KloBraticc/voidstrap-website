@@ -138,12 +138,10 @@ export async function onRequestGet({ params, request }) {
       ${bannerBgHtml}
       <div style="display:flex;position:absolute;left:0;top:0;width:900px;height:500px;background:rgba(16,4,36,0.78);"></div>
       <div style="display:flex;position:absolute;left:0;top:0;width:900px;height:500px;background-image:linear-gradient(rgba(192,116,255,0.09) 1px,transparent 1px),linear-gradient(90deg,rgba(192,116,255,0.09) 1px,transparent 1px);background-size:36px 36px;"></div>
+      <img src="https://voidstrapp.pages.dev/icon.png" width="230" height="230" style="position:absolute;right:-48px;bottom:-48px;transform:rotate(-16deg);opacity:0.28;" />
       ${starsHtml}
-      <div style="display:flex;flex-direction:column;justify-content:space-between;width:350px;height:440px;position:relative;">
-        <div style="display:flex;align-items:center;background:rgba(14,5,28,0.85);border:1px solid rgba(192,116,255,0.65);border-radius:8px;padding:7px 14px;align-self:flex-start;">
-          <span style="font-size:13px;font-weight:800;letter-spacing:2px;color:#e3ccff;">VOIDSTRAP</span>
-        </div>
-        <div style="display:flex;align-items:center;justify-content:center;position:relative;height:330px;">
+      <div style="display:flex;flex-direction:column;justify-content:flex-end;width:350px;height:440px;position:relative;">
+        <div style="display:flex;align-items:center;justify-content:center;position:relative;height:360px;margin-bottom:14px;">
           <span style="position:absolute;left:18px;top:-6px;font-size:94px;font-weight:900;color:rgba(227,204,255,0.16);letter-spacing:4px;">${year}</span>
           <img src="${avatarUrl}" width="315" height="315" style="object-fit:contain;" />
         </div>
