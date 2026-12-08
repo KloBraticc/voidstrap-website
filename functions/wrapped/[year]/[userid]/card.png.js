@@ -64,39 +64,41 @@ export async function onRequestGet({ params, request }) {
     topGameIconUrl = gameThumb?.data?.[0]?.imageUrl || "";
   }
 
-  const rows = [
-    { label: "PLAYER", value: `${displayName} (@${username})` },
-    {
-      label: "JOURNEY",
-      value: createdYear
-        ? `Joined ${createdYear} (${daysOnRoblox.toLocaleString()}d)`
-        : "Roblox Player",
-    },
-    { label: `${year} BADGES`, value: `${badgeDisplay.toLocaleString()} Unlocked` },
-    { label: "FRIENDS", value: `${friendsCount.toLocaleString()} Friends` },
-    { label: "RAREST BADGE", value: qRarest || `${groupsCount.toLocaleString()} Groups` },
-  ];
-
-  const rowsHtml = rows
-    .map(
-      (r) => `
-      <div style="display:flex;align-items:center;justify-content:space-between;background:rgba(14,5,28,0.78);border:1px solid rgba(192,116,255,0.38);border-radius:10px;padding:11px 18px;margin-bottom:10px;">
-        <span style="font-size:12px;font-weight:800;letter-spacing:2px;color:#c074ff;">${r.label}</span>
-        <span style="font-size:17px;font-weight:700;color:#f7f0ff;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${r.value}</span>
-      </div>`
-    )
-    .join("");
-
   const topGameIconHtml = topGameIconUrl
-    ? `<img src="${topGameIconUrl}" width="26" height="26" style="border-radius:6px;margin-right:10px;object-fit:cover;" />`
+    ? `<img src="${topGameIconUrl}" width="78" height="78" style="border-radius:12px;margin-right:18px;object-fit:cover;border:1px solid rgba(216,168,255,0.55);" />`
     : "";
 
-  const topGameHtml = `
-    <div style="display:flex;align-items:center;justify-content:space-between;background:rgba(28,10,56,0.88);border:1px solid rgba(216,168,255,0.58);border-radius:10px;padding:11px 18px;">
-      <span style="font-size:12px;font-weight:800;letter-spacing:2px;color:#e3ccff;">TOP PICK</span>
-      <div style="display:flex;align-items:center;max-width:310px;">
-        ${topGameIconHtml}
-        <span style="font-size:17px;font-weight:700;color:#f7f0ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${topGame}</span>
+  const heroGameHtml = `
+    <div style="display:flex;align-items:center;background:rgba(24,8,48,0.88);border:1.5px solid rgba(216,168,255,0.65);border-radius:14px;padding:18px 20px;margin-bottom:14px;">
+      ${topGameIconHtml}
+      <div style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
+        <span style="font-size:11px;font-weight:800;letter-spacing:2px;color:#c074ff;margin-bottom:4px;">TOP EXPERIENCE</span>
+        <span style="font-size:23px;font-weight:900;color:#f7f0ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${topGame}</span>
+        <span style="font-size:14px;font-weight:600;color:#e3ccff;margin-top:4px;">${displayName} (@${username})</span>
+      </div>
+    </div>`;
+
+  const gridHtml = `
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div style="display:flex;gap:12px;">
+        <div style="display:flex;flex-direction:column;flex:1;background:rgba(14,5,28,0.8);border:1px solid rgba(192,116,255,0.4);border-radius:12px;padding:14px 16px;">
+          <span style="font-size:11px;font-weight:800;letter-spacing:2px;color:#c074ff;margin-bottom:4px;">${year} BADGES</span>
+          <span style="font-size:26px;font-weight:900;color:#f7f0ff;">${badgeDisplay.toLocaleString()}</span>
+        </div>
+        <div style="display:flex;flex-direction:column;flex:1;background:rgba(14,5,28,0.8);border:1px solid rgba(192,116,255,0.4);border-radius:12px;padding:14px 16px;">
+          <span style="font-size:11px;font-weight:800;letter-spacing:2px;color:#c074ff;margin-bottom:4px;">JOURNEY</span>
+          <span style="font-size:26px;font-weight:900;color:#f7f0ff;">${createdYear ? `${daysOnRoblox.toLocaleString()}d` : "Active"}</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;">
+        <div style="display:flex;flex-direction:column;flex:1;background:rgba(14,5,28,0.8);border:1px solid rgba(192,116,255,0.4);border-radius:12px;padding:14px 16px;">
+          <span style="font-size:11px;font-weight:800;letter-spacing:2px;color:#c074ff;margin-bottom:4px;">FRIENDS</span>
+          <span style="font-size:26px;font-weight:900;color:#f7f0ff;">${friendsCount.toLocaleString()}</span>
+        </div>
+        <div style="display:flex;flex-direction:column;flex:1;background:rgba(14,5,28,0.8);border:1px solid rgba(192,116,255,0.4);border-radius:12px;padding:14px 16px;overflow:hidden;">
+          <span style="font-size:11px;font-weight:800;letter-spacing:2px;color:#c074ff;margin-bottom:6px;">RAREST BADGE</span>
+          <span style="font-size:16px;font-weight:800;color:#f7f0ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${qRarest || `${groupsCount.toLocaleString()} Groups`}</span>
+        </div>
       </div>
     </div>`;
 
@@ -137,8 +139,8 @@ export async function onRequestGet({ params, request }) {
         </div>
       </div>
       <div style="display:flex;flex-direction:column;justify-content:center;flex:1;padding-left:28px;">
-        ${rowsHtml}
-        ${topGameHtml}
+        ${heroGameHtml}
+        ${gridHtml}
       </div>
     </div>
   `;
