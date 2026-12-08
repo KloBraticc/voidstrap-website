@@ -1,5 +1,14 @@
 import { ImageResponse } from "workers-og";
 
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 async function fetchJson(url) {
   try {
     const res = await fetch(url, { headers: { Accept: "application/json" } });
@@ -80,8 +89,8 @@ export async function onRequestGet({ params, request }) {
       ${topGameIconHtml}
       <div style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
         <span style="font-size:11px;font-weight:800;letter-spacing:2px;color:#c074ff;margin-bottom:4px;">TOP EXPERIENCE</span>
-        <span style="font-size:23px;font-weight:900;color:#f7f0ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${topGame}</span>
-        <span style="font-size:14px;font-weight:600;color:#e3ccff;margin-top:4px;">${displayName} (@${username})</span>
+        <span style="font-size:23px;font-weight:900;color:#f7f0ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(topGame)}</span>
+        <span style="font-size:14px;font-weight:600;color:#e3ccff;margin-top:4px;">${escapeHtml(displayName)} (@${escapeHtml(username)})</span>
       </div>
     </div>`;
 
@@ -104,7 +113,7 @@ export async function onRequestGet({ params, request }) {
         </div>
         <div style="display:flex;flex-direction:column;flex:1;background:rgba(14,5,28,0.8);border:1px solid rgba(192,116,255,0.4);border-radius:12px;padding:14px 16px;overflow:hidden;">
           <span style="font-size:11px;font-weight:800;letter-spacing:2px;color:#c074ff;margin-bottom:6px;">RAREST BADGE</span>
-          <span style="font-size:16px;font-weight:800;color:#f7f0ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${qRarest || `${groupsCount.toLocaleString()} Groups`}</span>
+          <span style="font-size:16px;font-weight:800;color:#f7f0ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(qRarest || `${groupsCount.toLocaleString()} Groups`)}</span>
         </div>
       </div>
     </div>`;
