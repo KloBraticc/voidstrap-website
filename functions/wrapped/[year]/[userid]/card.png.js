@@ -46,10 +46,15 @@ export async function onRequestGet({ params }) {
     return String(new Date(b.created).getUTCFullYear()) === year;
   }).length;
   const badgeDisplay = badgesYearCount > 0 ? badgesYearCount : badgeList.length;
-  const topGame =
-    Array.isArray(favs?.data) && favs.data[0]?.name
-      ? favs.data[0].name
-      : "Roblox";
+  const topFav = Array.isArray(favs?.data) && favs.data[0] ? favs.data[0] : null;
+  const topGame = topFav?.name || "Roblox";
+  let topGameIconUrl = "";
+  if (topFav?.id) {
+    const gameThumb = await fetchJson(
+      `https://thumbnails.roblox.com/v1/games/icons?universeIds=${topFav.id}&returnPolicy=PlaceHolder&size=150x150&format=Png&isCircular=false`
+    );
+    topGameIconUrl = gameThumb?.data?.[0]?.imageUrl || "";
+  }
 
   const rows = [
     { label: "PLAYER", value: `${displayName} (@${username})` },
@@ -62,35 +67,48 @@ export async function onRequestGet({ params }) {
     { label: "BADGES", value: `${badgeDisplay.toLocaleString()} in ${year}` },
     { label: "FRIENDS", value: `${friendsCount.toLocaleString()} Friends` },
     { label: "GROUPS", value: `${groupsCount.toLocaleString()} Groups` },
-    { label: "TOP PICK", value: topGame },
   ];
 
   const rowsHtml = rows
     .map(
       (r) => `
-      <div style="display:flex;align-items:center;justify-content:space-between;background:rgba(16,6,32,0.72);border:1px solid rgba(192,116,255,0.42);border-radius:6px;padding:10px 16px;margin-bottom:10px;">
-        <span style="font-size:13px;font-weight:700;letter-spacing:2px;color:#c074ff;">${r.label}</span>
-        <span style="font-size:18px;font-weight:700;color:#f7f0ff;max-width:290px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${r.value}</span>
+      <div style="display:flex;align-items:center;justify-content:space-between;background:rgba(14,5,28,0.78);border:1px solid rgba(192,116,255,0.38);border-radius:10px;padding:11px 18px;margin-bottom:10px;">
+        <span style="font-size:12px;font-weight:800;letter-spacing:2px;color:#c074ff;">${r.label}</span>
+        <span style="font-size:17px;font-weight:700;color:#f7f0ff;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${r.value}</span>
       </div>`
     )
     .join("");
 
+  const topGameIconHtml = topGameIconUrl
+    ? `<img src="${topGameIconUrl}" width="26" height="26" style="border-radius:6px;margin-right:10px;object-fit:cover;" />`
+    : "";
+
+  const topGameHtml = `
+    <div style="display:flex;align-items:center;justify-content:space-between;background:rgba(28,10,56,0.88);border:1px solid rgba(216,168,255,0.58);border-radius:10px;padding:11px 18px;">
+      <span style="font-size:12px;font-weight:800;letter-spacing:2px;color:#e3ccff;">TOP PICK</span>
+      <div style="display:flex;align-items:center;max-width:310px;">
+        ${topGameIconHtml}
+        <span style="font-size:17px;font-weight:700;color:#f7f0ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${topGame}</span>
+      </div>
+    </div>`;
+
   const html = `
-    <div style="display:flex;width:900px;height:500px;background:linear-gradient(135deg,#190638 0%,#3b0d75 48%,#6b21a8 100%);padding:28px;font-family:sans-serif;position:relative;color:#f7f0ff;">
-      <div style="display:flex;flex-direction:column;justify-content:space-between;width:360px;height:444px;position:relative;">
-        <div style="display:flex;align-items:center;background:#140526;border:1px solid #c074ff;border-radius:6px;padding:8px 14px;align-self:flex-start;">
-          <span style="font-size:14px;font-weight:800;letter-spacing:2px;color:#e3ccff;">VOIDSTRAP</span>
+    <div style="display:flex;width:900px;height:500px;background:linear-gradient(135deg,#120429 0%,#2e0a5e 48%,#581c87 100%);padding:30px;font-family:sans-serif;position:relative;color:#f7f0ff;">
+      <div style="display:flex;flex-direction:column;justify-content:space-between;width:350px;height:440px;position:relative;">
+        <div style="display:flex;align-items:center;background:rgba(14,5,28,0.85);border:1px solid rgba(192,116,255,0.65);border-radius:8px;padding:7px 14px;align-self:flex-start;">
+          <span style="font-size:13px;font-weight:800;letter-spacing:2px;color:#e3ccff;">VOIDSTRAP</span>
         </div>
         <div style="display:flex;align-items:center;justify-content:center;position:relative;height:330px;">
-          <span style="position:absolute;right:10px;top:10px;font-size:84px;font-weight:900;color:rgba(227,204,255,0.22);letter-spacing:4px;">${year}</span>
-          <img src="${avatarUrl}" width="320" height="320" style="object-fit:contain;" />
+          <span style="position:absolute;left:18px;top:-6px;font-size:94px;font-weight:900;color:rgba(227,204,255,0.16);letter-spacing:4px;">${year}</span>
+          <img src="${avatarUrl}" width="315" height="315" style="object-fit:contain;" />
         </div>
-        <div style="display:flex;align-items:center;background:#c074ff;border-radius:4px;padding:8px 16px;align-self:flex-start;">
-          <span style="font-size:15px;font-weight:900;letter-spacing:2px;color:#140526;">WRAPPED ${year}</span>
+        <div style="display:flex;align-items:center;background:#c074ff;border-radius:6px;padding:8px 16px;align-self:flex-start;">
+          <span style="font-size:14px;font-weight:900;letter-spacing:2px;color:#140526;">WRAPPED ${year}</span>
         </div>
       </div>
       <div style="display:flex;flex-direction:column;justify-content:center;flex:1;padding-left:28px;">
         ${rowsHtml}
+        ${topGameHtml}
       </div>
     </div>
   `;
