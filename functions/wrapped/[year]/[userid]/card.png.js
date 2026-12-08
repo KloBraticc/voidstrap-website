@@ -17,7 +17,6 @@ export async function onRequestGet({ params, request }) {
   const qBadges = sp.get("b");
   const qGame = sp.get("g");
   const qGameId = sp.get("gi");
-  const qSidekick = sp.get("s");
   const qRarest = sp.get("r");
 
   const [user, thumb, friends, groups, badges, favs] = await Promise.all([
@@ -74,7 +73,7 @@ export async function onRequestGet({ params, request }) {
         : "Roblox Player",
     },
     { label: `${year} BADGES`, value: `${badgeDisplay.toLocaleString()} Unlocked` },
-    { label: "SIDEKICK", value: qSidekick || `${friendsCount.toLocaleString()} Friends` },
+    { label: "FRIENDS", value: `${friendsCount.toLocaleString()} Friends` },
     { label: "RAREST BADGE", value: qRarest || `${groupsCount.toLocaleString()} Groups` },
   ];
 
