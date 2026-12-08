@@ -56,6 +56,7 @@ export async function onRequestGet({ params }) {
   parts.push(`${groupsCount} Groups`);
   const description = parts.join(" • ");
   const canonicalUrl = `https://voidstrapp.pages.dev/wrapped/${year}/${userid}`;
+  const cardImageUrl = `https://voidstrapp.pages.dev/wrapped/${year}/${userid}/card.png`;
 
   const html = `<!doctype html>
 <html lang="en">
@@ -68,11 +69,11 @@ export async function onRequestGet({ params }) {
   <meta property="og:url" content="${escapeHtml(canonicalUrl)}" />
   <meta property="og:title" content="${escapeHtml(title)}" />
   <meta property="og:description" content="${escapeHtml(description)}" />
-  <meta property="og:image" content="${escapeHtml(avatarUrl)}" />
+  <meta property="og:image" content="${escapeHtml(cardImageUrl)}" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${escapeHtml(title)}" />
   <meta name="twitter:description" content="${escapeHtml(description)}" />
-  <meta name="twitter:image" content="${escapeHtml(avatarUrl)}" />
+  <meta name="twitter:image" content="${escapeHtml(cardImageUrl)}" />
   <script>window.location.replace("https://voidstrapp.pages.dev/");</script>
 </head>
 <body style="background:#040108;color:#f7f0ff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;">
