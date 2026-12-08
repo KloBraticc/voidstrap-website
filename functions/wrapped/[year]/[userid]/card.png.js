@@ -100,8 +100,30 @@ export async function onRequestGet({ params, request }) {
       </div>
     </div>`;
 
+  const stars = [
+    { x: 46, y: 84, s: 18, o: 0.9 },
+    { x: 310, y: 54, s: 14, o: 0.75 },
+    { x: 280, y: 375, s: 16, o: 0.85 },
+    { x: 64, y: 340, s: 12, o: 0.65 },
+    { x: 420, y: 26, s: 14, o: 0.7 },
+    { x: 845, y: 34, s: 18, o: 0.85 },
+    { x: 860, y: 455, s: 14, o: 0.7 },
+    { x: 390, y: 462, s: 12, o: 0.6 },
+  ];
+
+  const starsHtml = stars
+    .map(
+      (st) => `
+      <svg width="${st.s}" height="${st.s}" viewBox="0 0 24 24" style="position:absolute;left:${st.x}px;top:${st.y}px;opacity:${st.o};">
+        <path d="M 12,0 Q 12,12 24,12 Q 12,12 12,24 Q 12,12 0,12 Q 12,12 12,0 Z" fill="#f7f0ff" />
+      </svg>`
+    )
+    .join("");
+
   const html = `
-    <div style="display:flex;width:900px;height:500px;background:linear-gradient(135deg,#120429 0%,#2e0a5e 48%,#581c87 100%);padding:30px;font-family:sans-serif;position:relative;color:#f7f0ff;">
+    <div style="display:flex;width:900px;height:500px;background-color:#120429;background-image:linear-gradient(135deg,#0d031f 0%,#24074d 50%,#4c147a 100%);padding:30px;font-family:sans-serif;position:relative;color:#f7f0ff;">
+      <div style="display:flex;position:absolute;left:0;top:0;width:900px;height:500px;background-image:linear-gradient(rgba(192,116,255,0.09) 1px,transparent 1px),linear-gradient(90deg,rgba(192,116,255,0.09) 1px,transparent 1px);background-size:36px 36px;"></div>
+      ${starsHtml}
       <div style="display:flex;flex-direction:column;justify-content:space-between;width:350px;height:440px;position:relative;">
         <div style="display:flex;align-items:center;background:rgba(14,5,28,0.85);border:1px solid rgba(192,116,255,0.65);border-radius:8px;padding:7px 14px;align-self:flex-start;">
           <span style="font-size:13px;font-weight:800;letter-spacing:2px;color:#e3ccff;">VOIDSTRAP</span>

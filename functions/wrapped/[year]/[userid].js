@@ -50,10 +50,15 @@ export async function onRequestGet({ params, request }) {
     return String(new Date(b.created).getUTCFullYear()) === year;
   }).length;
 
+  const qBadges = sp.get("b");
+  const badgeDisplay = qBadges && /^\d+$/.test(qBadges)
+    ? Number(qBadges)
+    : (badgesYearCount > 0 ? badgesYearCount : badgeList.length);
+
   const title = `${displayName} (@${username}) — Voidstrap Wrapped ${year}`;
   const parts = [];
   if (createdYear) parts.push(`Joined ${createdYear}`);
-  parts.push(`${badgesYearCount > 0 ? badgesYearCount : badgeList.length} Badges`);
+  parts.push(`${badgeDisplay.toLocaleString()} Badges`);
   parts.push(`${friendsCount} Friends`);
   parts.push(`${groupsCount} Groups`);
   const description = parts.join(" • ");
