@@ -57,11 +57,18 @@ export async function onRequestGet({ params, request }) {
   const topGame = qGame || topFav?.name || "Roblox";
   const topUniverseId = qGameId && /^\d+$/.test(qGameId) ? qGameId : (topFav?.id ? String(topFav.id) : "");
   let topGameIconUrl = "";
+  let topGameBannerUrl = "";
   if (topUniverseId) {
-    const gameThumb = await fetchJson(
-      `https://thumbnails.roblox.com/v1/games/icons?universeIds=${topUniverseId}&returnPolicy=PlaceHolder&size=150x150&format=Png&isCircular=false`
-    );
+    const [gameThumb, gameBanner] = await Promise.all([
+      fetchJson(
+        `https://thumbnails.roblox.com/v1/games/icons?universeIds=${topUniverseId}&returnPolicy=PlaceHolder&size=150x150&format=Png&isCircular=false`
+      ),
+      fetchJson(
+        `https://thumbnails.roblox.com/v1/games/multiget/thumbnails?universeIds=${topUniverseId}&countPerUniverse=1&defaults=true&size=768x432&format=Png&isCircular=false`
+      ),
+    ]);
     topGameIconUrl = gameThumb?.data?.[0]?.imageUrl || "";
+    topGameBannerUrl = gameBanner?.data?.[0]?.thumbnails?.[0]?.imageUrl || "";
   }
 
   const topGameIconHtml = topGameIconUrl
@@ -122,8 +129,14 @@ export async function onRequestGet({ params, request }) {
     )
     .join("");
 
+  const bannerBgHtml = topGameBannerUrl
+    ? `<img src="${topGameBannerUrl}" width="900" height="500" style="position:absolute;left:0;top:0;object-fit:cover;" />`
+    : "";
+
   const html = `
-    <div style="display:flex;width:900px;height:500px;background-color:#120429;background-image:linear-gradient(135deg,#0d031f 0%,#24074d 50%,#4c147a 100%);padding:30px;font-family:sans-serif;position:relative;color:#f7f0ff;">
+    <div style="display:flex;width:900px;height:500px;background-color:#120429;padding:30px;font-family:sans-serif;position:relative;color:#f7f0ff;">
+      ${bannerBgHtml}
+      <div style="display:flex;position:absolute;left:0;top:0;width:900px;height:500px;background:rgba(16,4,36,0.78);"></div>
       <div style="display:flex;position:absolute;left:0;top:0;width:900px;height:500px;background-image:linear-gradient(rgba(192,116,255,0.09) 1px,transparent 1px),linear-gradient(90deg,rgba(192,116,255,0.09) 1px,transparent 1px);background-size:36px 36px;"></div>
       ${starsHtml}
       <div style="display:flex;flex-direction:column;justify-content:space-between;width:350px;height:440px;position:relative;">
