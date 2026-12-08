@@ -23,10 +23,23 @@ export async function onRequestGet({ params, request }) {
   const year = /^\d{4}$/.test(params.year || "") ? params.year : "2026";
   const userid = /^\d+$/.test(params.userid || "") ? params.userid : "1";
   const sp = new URL(request.url).searchParams;
-  const qBadges = sp.get("b");
-  const qGame = sp.get("g");
-  const qGameId = sp.get("gi");
-  const qRarest = sp.get("r");
+  let qBadges = sp.get("b");
+  let qGame = sp.get("g");
+  let qGameId = sp.get("gi");
+  let qRarest = sp.get("r");
+  const dParam = sp.get("d");
+  if (dParam) {
+    try {
+      const b64 = dParam.replace(/-/g, "+").replace(/_/g, "/");
+      const parsed = JSON.parse(atob(b64));
+      if (parsed) {
+        if (parsed.b !== undefined) qBadges = String(parsed.b);
+        if (parsed.g) qGame = String(parsed.g);
+        if (parsed.gi !== undefined) qGameId = String(parsed.gi);
+        if (parsed.r) qRarest = String(parsed.r);
+      }
+    } catch {}
+  }
 
   const [user, thumb, friends, groups, badges, favs] = await Promise.all([
     fetchJson(`https://users.roblox.com/v1/users/${userid}`),

@@ -50,7 +50,15 @@ export async function onRequestGet({ params, request }) {
     return String(new Date(b.created).getUTCFullYear()) === year;
   }).length;
 
-  const qBadges = sp.get("b");
+  let qBadges = sp.get("b");
+  const dParam = sp.get("d");
+  if (dParam) {
+    try {
+      const b64 = dParam.replace(/-/g, "+").replace(/_/g, "/");
+      const parsed = JSON.parse(atob(b64));
+      if (parsed && parsed.b !== undefined) qBadges = String(parsed.b);
+    } catch {}
+  }
   const badgeDisplay = qBadges && /^\d+$/.test(qBadges)
     ? Number(qBadges)
     : (badgesYearCount > 0 ? badgesYearCount : badgeList.length);
