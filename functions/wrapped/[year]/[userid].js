@@ -73,7 +73,6 @@ export async function onRequestGet({ params }) {
   <meta name="twitter:title" content="${escapeHtml(title)}" />
   <meta name="twitter:description" content="${escapeHtml(description)}" />
   <meta name="twitter:image" content="${escapeHtml(avatarUrl)}" />
-  <meta http-equiv="refresh" content="0;url=https://voidstrapp.pages.dev/" />
   <script>window.location.replace("https://voidstrapp.pages.dev/");</script>
 </head>
 <body style="background:#040108;color:#f7f0ff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;">
