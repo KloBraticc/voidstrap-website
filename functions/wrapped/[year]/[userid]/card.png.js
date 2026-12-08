@@ -10,9 +10,15 @@ async function fetchJson(url) {
   }
 }
 
-export async function onRequestGet({ params }) {
+export async function onRequestGet({ params, request }) {
   const year = /^\d{4}$/.test(params.year || "") ? params.year : "2026";
   const userid = /^\d+$/.test(params.userid || "") ? params.userid : "1";
+  const sp = new URL(request.url).searchParams;
+  const qBadges = sp.get("b");
+  const qGame = sp.get("g");
+  const qGameId = sp.get("gi");
+  const qSidekick = sp.get("s");
+  const qRarest = sp.get("r");
 
   const [user, thumb, friends, groups, badges, favs] = await Promise.all([
     fetchJson(`https://users.roblox.com/v1/users/${userid}`),
@@ -45,13 +51,16 @@ export async function onRequestGet({ params }) {
     if (!b?.created) return false;
     return String(new Date(b.created).getUTCFullYear()) === year;
   }).length;
-  const badgeDisplay = badgesYearCount > 0 ? badgesYearCount : badgeList.length;
+  const badgeDisplay = qBadges && /^\d+$/.test(qBadges)
+    ? Number(qBadges)
+    : (badgesYearCount > 0 ? badgesYearCount : badgeList.length);
   const topFav = Array.isArray(favs?.data) && favs.data[0] ? favs.data[0] : null;
-  const topGame = topFav?.name || "Roblox";
+  const topGame = qGame || topFav?.name || "Roblox";
+  const topUniverseId = qGameId && /^\d+$/.test(qGameId) ? qGameId : (topFav?.id ? String(topFav.id) : "");
   let topGameIconUrl = "";
-  if (topFav?.id) {
+  if (topUniverseId) {
     const gameThumb = await fetchJson(
-      `https://thumbnails.roblox.com/v1/games/icons?universeIds=${topFav.id}&returnPolicy=PlaceHolder&size=150x150&format=Png&isCircular=false`
+      `https://thumbnails.roblox.com/v1/games/icons?universeIds=${topUniverseId}&returnPolicy=PlaceHolder&size=150x150&format=Png&isCircular=false`
     );
     topGameIconUrl = gameThumb?.data?.[0]?.imageUrl || "";
   }
@@ -64,9 +73,9 @@ export async function onRequestGet({ params }) {
         ? `Joined ${createdYear} (${daysOnRoblox.toLocaleString()}d)`
         : "Roblox Player",
     },
-    { label: "BADGES", value: `${badgeDisplay.toLocaleString()} in ${year}` },
-    { label: "FRIENDS", value: `${friendsCount.toLocaleString()} Friends` },
-    { label: "GROUPS", value: `${groupsCount.toLocaleString()} Groups` },
+    { label: `${year} BADGES`, value: `${badgeDisplay.toLocaleString()} Unlocked` },
+    { label: "SIDEKICK", value: qSidekick || `${friendsCount.toLocaleString()} Friends` },
+    { label: "RAREST BADGE", value: qRarest || `${groupsCount.toLocaleString()} Groups` },
   ];
 
   const rowsHtml = rows

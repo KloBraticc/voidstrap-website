@@ -19,9 +19,11 @@ async function fetchJson(url) {
   }
 }
 
-export async function onRequestGet({ params }) {
+export async function onRequestGet({ params, request }) {
   const year = /^\d{4}$/.test(params.year || "") ? params.year : "2026";
   const userid = /^\d+$/.test(params.userid || "") ? params.userid : "1";
+  const reqUrl = new URL(request.url);
+  const sp = reqUrl.searchParams;
 
   const [user, thumb, friends, groups, badges] = await Promise.all([
     fetchJson(`https://users.roblox.com/v1/users/${userid}`),
@@ -55,8 +57,8 @@ export async function onRequestGet({ params }) {
   parts.push(`${friendsCount} Friends`);
   parts.push(`${groupsCount} Groups`);
   const description = parts.join(" • ");
-  const canonicalUrl = `https://voidstrapp.pages.dev/wrapped/${year}/${userid}`;
-  const cardImageUrl = `https://voidstrapp.pages.dev/wrapped/${year}/${userid}/card.png`;
+  const canonicalUrl = `https://voidstrapp.pages.dev/wrapped/${year}/${userid}${reqUrl.search}`;
+  const cardImageUrl = `https://voidstrapp.pages.dev/wrapped/${year}/${userid}/card.png${reqUrl.search}`;
 
   const html = `<!doctype html>
 <html lang="en">
