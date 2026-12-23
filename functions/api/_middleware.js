@@ -2,10 +2,13 @@ const WINDOW_MS = 60000;
 const LIMITS = {
   "/api/mod-votes:GET": 40,
   "/api/mod-votes:POST": 20,
+  "/api/game-of-the-month:GET": 40,
+  "/api/game-of-the-month:POST": 10,
   "/api/featured:GET": 30,
   "/api/video:GET": 120,
   "/api/join:GET": 60
 };
+const APP_ROUTES = new Set(["/api/mod-votes:GET", "/api/game-of-the-month:GET"]);
 const GLOBAL_LIMIT = 150;
 const BAN_AFTER = 5;
 const BAN_MS = 15 * 60000;
@@ -65,7 +68,7 @@ export async function onRequest(context) {
   if (!limit) return deny(method === "GET" || method === "POST" ? 404 : 405);
   if (url.search.length > 256 || url.pathname.length > 64 || (request.headers.get("Cookie") || "").length > 4096) return deny(400);
   const agent = request.headers.get("User-Agent") || "";
-  const app = route === "/api/mod-votes:GET" && /^Voidstrap\/[0-9.]{1,20}$/.test(agent);
+  const app = APP_ROUTES.has(route) && /^Voidstrap\/[0-9.]{1,20}$/.test(agent);
   if (!app && (agent.length < 20 || agent.length > 512 || BOT_AGENT.test(agent) || !/^Mozilla\/5\.0 /.test(agent))) return deny(403);
   if (!app && !request.headers.get("Accept-Language")) return deny(403);
   if (method === "POST" && (request.headers.get("Sec-Fetch-Mode") !== "cors" || request.headers.get("Sec-Fetch-Site") !== "same-origin")) return deny(403);

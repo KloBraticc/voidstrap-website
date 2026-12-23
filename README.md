@@ -50,6 +50,17 @@ The same votes cover Voidstrap News posts in the app: a vote id of `news/<id>` i
 
 A page load makes one request for all totals and the visitor's own votes. If the API is unavailable, the page shows the last saved counts and disables voting.
 
+## Game of the Month
+
+`/api/game-of-the-month` runs the monthly game vote in the app. It uses the same D1 database, secrets, Turnstile widget and network checks as mod voting, with `migrations/0004_game_of_the_month.sql` applied.
+
+- Months follow UTC. Voting closes 48 hours before the month ends and the winner stays up until the reset. Every vote is stored under its month, so a new month starts empty without a scheduled job.
+- Each network gets one vote a month and it cannot be changed. The voter hash uses a different key every month, so votes cannot be linked between months or to mod votes. Opening a vote link outside the app always asks first, so a shared link cannot spend someone's vote. A signed cookie that expires at the reset stops the same browser from voting again after its address changes.
+- A game needs more than 65,000 visits. The server reads the visit count from Roblox before it saves a vote and never trusts a number from the app.
+- Ties go to the game that reached the vote count first.
+
+## API limits
+
 Every `/api` route is rate limited per network in `functions/api/_middleware.js`, and repeat offenders are blocked for 15 minutes.
 
 ## Preview like production
