@@ -1,70 +1,81 @@
 ---
 title: Mods
-description: Replace Roblox sounds, cursors, fonts and textures, and how to make and share your own mod packs.
+description: Replace Roblox sounds, cursors, fonts and textures, and how to make and share your own mods.
 ---
 
 import { Steps, FileTree, Aside } from '@astrojs/starlight/components';
 
 Mods swap files inside Roblox for your own: the oof sound, the cursor, fonts, skyboxes and more. Everything is local and cosmetic. Other players still hear their own oof, so no, you cannot make the whole server suffer your airhorn.
 
+![The Mods page](../../../assets/shots/mods.png)
 
-## How it works
-
-Voidstrap keeps your mods in a folder of their own, so Roblox updates never wipe them. Every time Roblox launches, that folder is copied on top of the Roblox install.
-
-| What | Where (Windows) |
-| --- | --- |
-| Your mods | `%LocalAppData%\Voidstrap\VoidstrapMods\` |
-| Roblox install | `%LocalAppData%\Voidstrap\RblxVersions\version-<id>\` |
-
-Open the mods folder any time with **Mods**, **Open Mods Folder**.
-
-![The Open Mods Folder button](../../../assets/shots/mods-folder.png)
-
- It starts out holding only `ClientSettings`, which is where your FastFlags live. Leave that one alone.
-
-![The VoidstrapMods folder in File Explorer](../../../assets/shots/mods-explorer.png)
+The page has three tabs: **Customize** for built in mods, **My Mods** for mods you add, and **Studio Plugins** for Roblox Studio.
 
 ## Built in mods
 
-You do not need any files for the common stuff. The **Mods** page has switches for:
+You do not need any files for the common stuff. **Customize** has:
 
-![Picking a cursor style](../../../assets/shots/mods-cursor.png)
+- **Cursor**: a built in style, your own images, or a full cursor set. On Windows, **Roblox Cursor Override** can also use GIFs and change size.
+- **Sounds**: the old character sounds, or your own death sound.
+- **Font Manager**: use a font from your computer or from Google Fonts.
+- **Skybox Manager**: use one image for the whole sky, or six for each side.
+- **Old Roblox TopBar UI**: the 2014 to 2015 topbar and game menu.
+- **PS4 button icons**, old avatar background, emoji style, and hiding Roblox's own icons.
+- **Mod Generator**: recolours Roblox's interface with your own colours, gradients, images and logo, then builds the mod for you.
+- **Emote Manager**: choose what is on your emote wheel.
 
-- **Cursors**: pick a cursor or a full cursor set, including the classic arrow from 2006 and 2013.
-- **Death sound**: pick a preset or use your own `.ogg`, `.mp3` or `.wav`.
-- **Custom font**: use any `.ttf` or `.otf` for the whole game.
-- **Skybox**: replace the default sky.
-- **Classic topbar** and other interface tweaks.
-- **Mod generator**: recolours Roblox's interface with your own colours, gradients and icon swaps, then builds the mod for you.
+Crosshairs, keystrokes and the session dock are here too, under [Overlays](/features/overlays/).
+
+**Apply mods to** picks the Roblox player, Roblox Studio, or both. Mods apply the next time Roblox starts.
+
+## Community mods
+
+![The Mod Packs page](../../../assets/shots/mods-packs.png)
+
+**Find Mods**, or the **Mod Packs** button in the title bar, lists mods from GameBanana and Kliko's Mods. Pick a category or search, then press **Download**. The mod lands in **My Mods**.
 
 ## Installing a downloaded mod
 
 <Steps>
 
-1. Open the downloaded `.zip`.
-2. Find the folders called `content`, `ExtraContent` or `PlatformContent`.
-3. Drag them into your `VoidstrapMods` folder. Say yes if Windows asks to merge folders.
+1. Open **Mods**, then **My Mods**.
+2. Import the `.zip` or its folder.
+3. Turn the mod on and save.
 4. Close Roblox fully and launch again.
 
 </Steps>
 
-Want a few mods at once? Extract them all into the same folder. If two mods replace the same file, the last one you copied wins. That is not a bug, that is just how files work.
+If two mods change the same file, the one **higher in the list wins**. Move them to change the order. You can also choose whether each mod is for Roblox, Studio or both.
 
 <Aside type="caution">
 Only install mods from people you trust. A mod pack is just files, but a weird `.exe` inside one is not a mod, it is a problem.
 </Aside>
 
+## Removing mods
+
+Turn a mod off or remove it in **My Mods**, save, and relaunch. Voidstrap puts the original Roblox files back.
+
 ## Making your own mod
+
+The easy way is **Mod Explorer**. It shows Roblox's files, and lets you replace, recolour or adjust them without hunting through folders.
+
+You can also do it by hand:
 
 <Steps>
 
 1. Find the file you want to replace in the Roblox install folder.
 2. Make your edited version with the **same name**.
-3. Put it in `VoidstrapMods` at the **same path** it had inside the Roblox folder.
+3. Put it in the mods folder at the **same path** it had inside the Roblox folder.
 4. Relaunch Roblox.
 
 </Steps>
+
+| What | Where (Windows) |
+| --- | --- |
+| Mods folder | `%LocalAppData%\Voidstrap\VoidstrapMods\` |
+| Roblox install | `%LocalAppData%\Voidstrap\RblxVersions\version-<id>\` |
+
+**Open Mods Folder** opens the first one. Leave `ClientSettings` alone, it holds your FastFlags.
 
 For example, to replace the oof sound:
 
@@ -89,32 +100,20 @@ For example, to replace the oof sound:
 | Surface textures | `PlatformContent\pc\textures\` |
 | Sky | `PlatformContent\pc\textures\sky\` |
 
-Most interface icons are packed together into sprite sheets, so swapping a single icon is painful. The mod generator handles the common icon swaps for you.
-
-## Removing mods
-
-Delete the files you no longer want from `VoidstrapMods` and relaunch. Voidstrap puts the original Roblox files back on the next launch. Turning off a built in mod on the **Mods** page works the same way.
+Most interface icons are packed together into sprite sheets, so swapping a single icon by hand is painful. The Mod Generator handles the common ones for you.
 
 ## Sharing a mod
 
-<Steps>
+Zip the `content`, `ExtraContent` or `PlatformContent` folders so they sit at the top of the zip. Leave `ClientSettings` out, unless you want to share your FastFlags as well.
 
-1. Move everything except your mod's files out of `VoidstrapMods` for a moment, including `ClientSettings`.
-2. Select the folders inside `VoidstrapMods` (not the folder itself) and zip them, so `content` sits at the top of the zip.
-3. Give the zip a nice name and move your other files back.
+## Studio Plugins
 
-</Steps>
-
-## Community mods
-
-![The Mod Packs tab](../../../assets/shots/mods-packs.png)
-
-The **Community mods** tab lists mod packs from other players. Each one credits its author. Install with one click, remove with one click, and no zip juggling at all.
+Search the Creator Store and install Roblox Studio plugins without opening Studio. You can also import a plugin file or publish your own.
 
 ## Linux and macOS
 
-Mods work the same on every platform. On Linux, Voidstrap maps the files into Sober's Android package layout for you, so the same mod folders work. See [Linux](/platforms/linux/).
+The same mods work on every platform. On Linux, Voidstrap puts the files where the Android version of Roblox expects them. See [Linux](/platforms/linux/).
 
 ## Not the same as Voidstrap mods
 
-These mods change **Roblox**. Add-ons that change the **Voidstrap app** itself are a different thing, covered in [Voidstrap mods](/features/voidstrap-mods/).
+These mods change **Roblox**. Add-ons that change the **Voidstrap app** itself are covered in [Voidstrap mods](/features/voidstrap-mods/).

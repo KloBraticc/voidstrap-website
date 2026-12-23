@@ -31,11 +31,16 @@ Voidstrap is in the [Voidstrap overlay](https://github.com/Pedrodroks34/voidstra
 
 To update, run `emaint sync --repo Voidstrap-Overlay`, then step 3 again.
 
-`games-action/voidstrap-9999` tracks the `main` branch for testing. Normal installs don't need it, and it may contain unreleased changes.
+`games-action/voidstrap-9999` tracks the `main` branch for testing. Normal installs don't need it, and it may contain unreleased changes. To use it anyway:
+
+```bash
+echo 'games-action/voidstrap **' > /etc/portage/package.accept_keywords/voidstrap
+emerge --ask =games-action/voidstrap-9999
+```
 
 ## NixOS and Nix
 
-The flake supports `x86_64-linux` and `aarch64-linux`. It builds from source, so the first run takes a few minutes.
+The flake supports `x86_64-linux` and `aarch64-linux`. It builds the latest release from source, so the first run takes a few minutes.
 
 Try it once without installing:
 

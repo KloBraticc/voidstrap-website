@@ -1,40 +1,47 @@
 ---
-title: RiShade, Clipper and Void Edit
-description: Depth based shader effects for Roblox, recording clips and editing them.
+title: Extensions, RiShade and Clipper
+description: Extra tools you can add to Voidstrap, shader effects, recording clips and editing them.
 ---
+
+## Extensions
+
+![The Extensions page](../../../assets/shots/extensions.png)
+
+Extensions are bigger tools you add only if you want them. Open them from **More**, then **Extensions**. These are on Windows:
+
+| Extension | What it does |
+| --- | --- |
+| **SwiftTunnel** | Routes only Roblox through another network path. It's a separate app with its own sign in |
+| **ReShade for Roblox Studio** | Shaders inside Studio. Press `Home` in Studio to open it |
+| **Rojo** | Syncs code from your editor into Studio |
+| **Voidstrap Studio plugin** | A Voidstrap panel in Studio, and shows what you're building on Discord |
 
 ## RiShade
 
-:::caution[Being rebuilt]
-RiShade is being redone from scratch. It is actively being built and is not finished yet. Expect glitches, and expect this page to change.
+:::note[Coming in v2.1]
+RiShade is being rebuilt and can't be used right now. It shows in the app as **Coming in v2.1**.
 :::
 
-![Depth effects running on Roblox through Smoothie, still glitchy](../../../assets/shots/rishade-depth.png)
+RiShade adds shader effects such as fog, reflections and depth of field to Roblox. The plan so far:
 
-RiShade adds depth based effects like fog and depth of field to Roblox through ReShade. Those effects need to know how far away everything is, and that is the hard part.
+| System | How it will work |
+| --- | --- |
+| Windows | Through **Smoothie**, which runs the Android version of Roblox |
+| Linux | RiShade on Mocktail, and ReShade on Sober and Mocktail |
 
-### Why an emulator
-
-Getting depth out of the normal Windows version of Roblox means attaching to the Roblox process, and Roblox's anti-tamper protection blocks that. Pushing past it could risk a ban, so RiShade does not go there.
-
-Instead, RiShade runs the Android version of Roblox inside **Smoothie**, an Android emulator built for this project. The depth information comes from the emulator's graphics, so nothing ever touches the Roblox process. And no, this is not "native Android on Windows". It is an emulator, glitches and all.
-
-### Is it safe?
-
-Nothing attaches to Roblox, which is why this route was picked. How Roblox treats emulators under its terms of service is still being checked, and RiShade will only ship once it is confirmed to be safe.
-
-### Linux
-
-On Linux, Voidstrap already runs Roblox through Sober, which uses the Android version. The same kind of integration should be easier and faster there than on Windows.
-
-### Credits
-
-Huge thanks to Squire Dot, who is the main reason any of this works right now.
+It won't attach to the normal Windows version of Roblox. Roblox's protection blocks that, and getting around it could risk your account.
 
 ## Video Clipper
 
-Records your gameplay in the background so you can save the last moments after something great happens. Pick quality, length and the save folder.
+Records your gameplay so you can keep the good parts. Press `Alt` + `F10` to save a clip.
+
+- **Replay** always keeps the last 15, 30, 60 or 120 seconds, and saves them when you press the key.
+- **Record** starts and stops when you say.
+
+You can choose the quality, resolution, frame rate, and whether to record sound and your microphone. Watch and trim clips from the [session dock](/features/overlays/#session-dock).
+
+Clips stutter or your game slows down? Lower the quality or resolution first.
 
 ## Void Edit
 
-A video editor built into Voidstrap. With **Open recordings in Void Edit** on, Voidstrap asks after you leave a game whether to open your new recordings as projects.
+A video editor you download from inside Voidstrap. It's an **alpha**, so expect rough edges and keep your original recordings. It isn't available on FreeBSD.

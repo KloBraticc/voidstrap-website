@@ -25,7 +25,7 @@ Output: `src\Voidstrap.App\bin\Release\net10.0-windows\win-x64\Voidstrap.exe`
 powershell -NoProfile -ExecutionPolicy Bypass -File .\publish-all.ps1 -Only windows -NoPause
 ```
 
-Output: `PublishedBuilds\Windows\Voidstrap.exe`. Running it requires the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0).
+Output: `PublishedBuilds\Windows\Voidstrap.exe`. The app is built with .NET 11 but runs on .NET 10, so you need the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ## Sign with SignPath (optional)
 

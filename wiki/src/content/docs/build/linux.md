@@ -11,7 +11,7 @@ The [.NET SDK](/build/setup/#install-net), Bash, a C compiler, and [Rust](https:
 
 ```bash
 sudo apt-get update
-sudo apt-get install build-essential python3-venv
+sudo apt-get install build-essential python3-venv wl-clipboard
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 ```
 
@@ -43,15 +43,17 @@ Musl targets, cross compiling and older glibc versions use `cargo-zigbuild`. The
 
 ## Release packages
 
-To make `.tar.gz`, `.deb`, `.rpm`, `.AppImage` and `.flatpak` files, install [PowerShell 7](https://learn.microsoft.com/en-us/powershell/scripting/install/linux-overview) and the packaging tools:
+To make `.tar.gz`, `.deb`, `.rpm`, `.pkg.tar.zst`, `.AppImage` and `.flatpak` files, install [PowerShell 7](https://learn.microsoft.com/en-us/powershell/scripting/install/linux-overview) and the packaging tools:
 
 ```bash
-sudo apt-get install build-essential curl ca-certificates binutils dpkg rpm flatpak flatpak-builder
+sudo apt-get install build-essential curl ca-certificates binutils dpkg rpm flatpak flatpak-builder libarchive-tools zstd
 ```
 
 ```bash
 pwsh -NoProfile -File ./publish-all.ps1 -Only linux-x64 -LinuxPackages -NoPause
 ```
+
+For just an AppImage, replace `-LinuxPackages` with `-AppImage`.
 
 Output: `PublishedBuilds/Linux`. The first run downloads the AppImage tools, supporting libraries, and the Flatpak runtime and SDK. Musl targets only produce a `.tar.gz`.
 

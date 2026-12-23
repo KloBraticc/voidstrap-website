@@ -14,11 +14,11 @@ Describe one problem per report, and include:
 - Your Voidstrap version and operating system
 - The steps that cause the problem
 - What you expected, and what actually happened
-- A log, screenshot or recording, if you have one
+- A [support file](/features/settings/#create-a-support-file), screenshot or recording, if you have one
 
 | System | Also include |
 | --- | --- |
-| Linux | Distribution, package format, desktop session, Roblox runtime |
+| Linux | Distribution, package format, desktop session, Roblox runtime (Sober, Mocktail, Rosemary or Vinegar) |
 | macOS | macOS version, Intel or Apple silicon |
 | Android | App flavor (`play` or `direct`), and Shizuku, ADB or root |
 

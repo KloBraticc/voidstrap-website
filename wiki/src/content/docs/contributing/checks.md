@@ -27,13 +27,12 @@ From `android` (use `.\gradlew.bat` on Windows):
 ./gradlew assemble lintPlayRelease lintDirectRelease
 ```
 
-## Native archive or RiShade
+## Native archive
 
 On Windows, with the MSVC target:
 
 ```powershell
 cargo test --manifest-path native/voidpkg/Cargo.toml --locked --target x86_64-pc-windows-msvc --target-dir "$env:TEMP\VoidstrapTests\voidpkg"
-cargo test --manifest-path native/rishade/Cargo.toml --workspace --locked --target x86_64-pc-windows-msvc --target-dir "$env:TEMP\VoidstrapTests\rishade"
 ```
 
 On Linux, omit `--target` and keep `--target-dir` outside the checkout.
@@ -48,3 +47,9 @@ On Linux, omit `--target` and keep `--target-dir` outside the checkout.
 - Use `[LibraryImport]`, not `[DllImport]`.
 - A new desktop feature must work on Linux, or be hidden there with the platform visibility helpers.
 - Keep secrets, build output and personal configuration out of commits.
+
+## Android rules
+
+- Request only the permissions a feature needs.
+- Don't obfuscate code, load code at runtime, or run encoded shell commands.
+- Keep matchmaker and Roblox login code out of the `play` flavor. CI fails if it finds them there.

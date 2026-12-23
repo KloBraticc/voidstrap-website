@@ -1,43 +1,40 @@
 ---
-title: Server Matchmaker
+title: Voidstrap Matchmaker
 description: How Voidstrap picks the closest server and how to control where you are placed.
 ---
 
-The Server Matchmaker picks the Roblox server closest to you instead of letting Roblox choose. It powers Smart Join on game pages and launches from Voidstrap.
+The Voidstrap Matchmaker finds a Roblox server close to you instead of letting Roblox choose. It's **off by default**. Turn on **Pick my server for me** on **Deployment**, in the **Voidstrap Matchmaker** tab.
 
 ## How it picks a server
 
 1. It lists the game's public servers.
-2. For each candidate, it asks Roblox which datacenter the server is in.
-3. It compares each datacenter with your approximate location.
-4. It joins the closest server with room.
+2. It asks Roblox which datacenter each one is in.
+3. It compares those datacenters with your approximate location.
+4. It joins the best server with room.
 
-If Roblox does not reveal server locations, or every server is far away, Roblox chooses as normal. The whole search is time limited so a join never hangs.
+If Roblox doesn't reveal where the servers are, Roblox chooses as normal. The search is time limited, so joining never hangs.
 
-![The Voidstrap Matchmaker tab on the Deployment page](../../../assets/shots/deployment.png)
+## Main options
 
-## Datacenters
+- **What to join**: what matters most when choosing a server.
+- **Ask before moving servers**: when a better server turns up after you join, Voidstrap asks first. Don't answer within 20 seconds and you stay where you are.
+- **Preferred datacenter**: pick one on the map. Drag to move around and scroll to zoom. It's tried first, and Voidstrap only looks elsewhere when it has no room.
 
-The datacenter map shows every active Roblox datacenter. Click a pin to pick one, drag to pan, scroll to zoom.
+## Advanced options
 
-- **Preferred datacenter**: always tried first. Voidstrap falls back only when it has no room.
-- **Blocked datacenters**: never placed there. If Roblox puts you in one, Voidstrap moves you out.
-
-## Per game rules
-
-Search a game by name or paste its place ID to exclude it, or allow it again. Games that run their own matchmaking, such as lobbies that teleport you, belong in the excluded list.
-
-## Better servers after joining
-
-When a better server is found after you join, Voidstrap can ask first. If you do not answer within 20 seconds, you stay. A reconnect limit stops it after a set number of moves so it never loops.
+- **Datacenters**: allow or block specific ones. You are moved out if Roblox puts you in a blocked one.
+- **Skipped games**: games where Roblox always chooses. Add games that run their own matchmaking, such as lobbies that teleport you.
+- **Stay in friend servers**: when you join a friend, keep their server even if a closer one exists.
+- **How hard to search**: checking more servers finds better ones but takes longer.
+- **Reconnect limit**: how many times Voidstrap may move you. The default is 3.
+- **Retest datacenters**: measure your connection to them again, for example after moving house.
 
 ## Server browser
 
-The in game server browser lists servers ranked by ping.
+You can also pick a server yourself. Open the server browser from a game's details or from the [session dock](/features/overlays/#session-dock) while playing, and sort by ping or region.
 
 | Message | Meaning |
 | --- | --- |
-| Join a game before opening the server browser | It only works in game. |
 | Server listing is paused | Roblox is rate limiting. Wait a moment. |
 | Your location could not be found | Servers cannot be ranked by ping. |
 | Roblox did not reveal where any of these servers are | Try again shortly. |
@@ -45,4 +42,4 @@ The in game server browser lists servers ranked by ping.
 
 ## Join endpoint
 
-Advanced settings can change the Roblox join endpoint used to locate servers. Only change it if joins stop working.
+The advanced page can change the Roblox join API used to locate servers. Only change it if joins stop working.

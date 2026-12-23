@@ -9,7 +9,21 @@ FastFlags are Roblox's internal switches. Roblox only reads a small **allowlist*
 
 ## Turning it on
 
-On **FastFlag Settings**, keep **Allow Voidstrap to manage Fast Flags** on. **Apply Fast Flags to** picks the Roblox player, Roblox Studio, or both. Changes apply on the next Roblox launch.
+On **FastFlag Settings**, keep **Allow Voidstrap to manage Fast Flags** on. **Apply Fast Flags to** picks the Roblox player, Roblox Studio, or both. Save, and your changes apply the next time Roblox starts.
+
+## Presets
+
+You don't need to know any flag names. **FastFlag Settings** has simple switches and sliders for the useful ones:
+
+- Rendering mode, texture quality, anti aliasing and display scaling
+- Grass distance and movement. Setting the distance to 0 removes grass
+- Mesh detail, graphics level and gray sky
+
+Hover over an option to see a before and after preview. Mesh detail and the graphics level override can look strange in some games, so change those last.
+
+### Advanced FFlags
+
+This page swaps Roblox's particle, stud, water and terrain textures for simpler ones. Start from the **Balanced**, **Performance** or **Quality** profile. These are texture swaps, not flags, so the allowlist doesn't affect them.
 
 ## The allowlist
 
@@ -58,19 +72,29 @@ Voidstrap reads the current list straight from Roblox, so it is always up to dat
 | --- | --- |
 | `FFlagHandleAltEnterFullscreenManually` | Changes how Alt and Enter toggles fullscreen |
 
-Roblox can change this list at any time. Voidstrap marks every flag as allowed or not, so you can always check.
+Roblox can change this list at any time. **FastFlag Settings** always shows the current one.
 
 :::tip
-Want more FPS? The FPS flag is not on the allowlist. Use Roblox's own framerate cap in **Roblox settings** instead.
+Want more FPS? The FPS flag is not on the allowlist. Use Roblox's own framerate cap on the [Global](/features/settings/#global-settings) page instead.
 :::
 
 ## FastFlag editor
 
-**FastFlag Editor** lets you add, edit, import and export allowlisted flags as JSON.
+**FastFlag Editor** lists your flags one by one. You can:
 
-## Roblox settings
+- Add, edit, find and copy flags
+- Import flags as JSON, or drop a JSON file on the page
+- Export your flags to share them
+- Save sets of flags as profiles and switch between them
+- Undo with `Ctrl` + `Z`, redo with `Ctrl` + `Y`, and look back through your history
 
-The **Global settings** editor changes Roblox's own settings file: framerate cap, graphics quality, mouse sensitivity, volume and fullscreen. These are real Roblox settings, so they always apply.
+## NVIDIA settings
+
+On Windows with an NVIDIA card, the **NVIDIA FFlags** tab changes your driver's own profile for Roblox. You can edit single settings or import a `.nip` file. **Reset NIP** puts the driver profile back. These are driver settings, so Roblox's allowlist doesn't apply.
+
+:::caution
+Only import `.nip` files from people you trust, and write down what you change.
+:::
 
 ## Something broke
 

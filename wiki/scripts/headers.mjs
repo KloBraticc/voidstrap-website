@@ -61,7 +61,7 @@ const headers = `/*
 /pagefind/*
   Cache-Control: public, max-age=3600
 
-/hero.webp
+/hero-2.webp
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
 `;
 

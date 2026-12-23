@@ -23,7 +23,27 @@ No. Multi-instance launching was removed in version `1.1.2.3` and won't come bac
 
 ## Which systems are supported?
 
-Windows 10 and newer, Linux, macOS and Android.
+Windows 10 and newer, Linux, macOS and Android 7 and newer. [FreeBSD](/platforms/freebsd/) works too, but you have to build it yourself.
+
+## Is Voidstrap free?
+
+Yes, and open source. If someone sold it to you, ask for your money back.
+
+## Will FastFlags give me more FPS?
+
+A little, sometimes. Roblox only allows [a short list of flags](/features/fastflags/#the-allowlist). To go past 240 FPS, use the [FPS unlocker](/features/launching/#fps-unlocker).
+
+## Where did RiShade go?
+
+It's being rebuilt and is planned for v2.1. See [RiShade](/features/rishade/#rishade).
+
+## Do other players see my mods?
+
+No. Mods only change what you see and hear.
+
+## Do my settings carry over from Corestrap or Fishstrap?
+
+Yes. The Windows setup can import them.
 
 ## Where are the Windows logs?
 
