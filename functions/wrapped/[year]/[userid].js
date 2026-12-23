@@ -41,7 +41,7 @@ export async function onRequestGet({ params, request }) {
   const displayName = user?.displayName || username;
   const createdYear = user?.created ? new Date(user.created).getUTCFullYear() : null;
   const avatarUrl =
-    thumb?.data?.[0]?.imageUrl || "https://voidstrapp.pages.dev/icon.png";
+    thumb?.data?.[0]?.imageUrl || "https://voidstrapp.pages.dev/assets/img/brand/voidstrap.png";
   const friendsCount = typeof friends?.count === "number" ? friends.count : 0;
   const groupsCount = Array.isArray(groups?.data) ? groups.data.length : 0;
   const badgeList = Array.isArray(badges?.data) ? badges.data : [];

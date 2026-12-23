@@ -1,4 +1,4 @@
-import { ImageResponse } from "workers-og";
+import { renderCard } from "../../../_lib/card.js";
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -64,7 +64,7 @@ export async function onRequestGet({ params, request }) {
     ? Math.max(1, Math.floor((Date.now() - createdDate.getTime()) / 86400000))
     : 0;
   const avatarUrl =
-    thumb?.data?.[0]?.imageUrl || "https://voidstrapp.pages.dev/icon.png";
+    thumb?.data?.[0]?.imageUrl || "https://voidstrapp.pages.dev/assets/img/brand/voidstrap.png";
   const friendsCount = typeof friends?.count === "number" ? friends.count : 0;
   const groupsCount = Array.isArray(groups?.data) ? groups.data.length : 0;
   const badgeList = Array.isArray(badges?.data) ? badges.data : [];
@@ -160,7 +160,7 @@ export async function onRequestGet({ params, request }) {
       ${bannerBgHtml}
       <div style="display:flex;position:absolute;left:0;top:0;width:900px;height:500px;background:rgba(16,4,36,0.78);"></div>
       <div style="display:flex;position:absolute;left:0;top:0;width:900px;height:500px;background-image:linear-gradient(rgba(192,116,255,0.09) 1px,transparent 1px),linear-gradient(90deg,rgba(192,116,255,0.09) 1px,transparent 1px);background-size:36px 36px;"></div>
-      <img src="https://voidstrapp.pages.dev/icon.png" width="230" height="230" style="position:absolute;right:-48px;bottom:-48px;transform:rotate(-16deg);opacity:0.28;" />
+      <img src="https://voidstrapp.pages.dev/assets/img/brand/voidstrap.png" width="230" height="230" style="position:absolute;right:-48px;bottom:-48px;transform:rotate(-16deg);opacity:0.28;" />
       ${starsHtml}
       <div style="display:flex;flex-direction:column;justify-content:flex-end;width:350px;height:440px;position:relative;">
         <div style="display:flex;align-items:center;justify-content:center;position:relative;height:360px;margin-bottom:14px;">
@@ -178,10 +178,9 @@ export async function onRequestGet({ params, request }) {
     </div>
   `;
 
-  return new ImageResponse(html, {
-    width: 900,
-    height: 500,
+  return new Response(await renderCard(html, 900, 500), {
     headers: {
+      "Content-Type": "image/png",
       "Cache-Control": "public, max-age=300",
     },
   });
