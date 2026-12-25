@@ -23,7 +23,7 @@ No. Multi-instance launching was removed in version `1.1.2.3` and won't come bac
 
 ## Which systems are supported?
 
-Windows 10 and newer, Linux, macOS and Android 7 and newer. [FreeBSD](/platforms/freebsd/) works too, but you have to build it yourself.
+Windows 10 and newer, Linux, macOS, Android 7 and newer, and [FreeBSD](/platforms/freebsd/) (in beta).
 
 ## Is Voidstrap free?
 

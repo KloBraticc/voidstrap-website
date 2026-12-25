@@ -1,9 +1,9 @@
 ---
 title: Install Voidstrap
-description: Install, update or remove Voidstrap on Windows, Linux or macOS.
+description: Install, update or remove Voidstrap on Windows, Linux, macOS, FreeBSD or Android.
 ---
 
-Voidstrap is free and runs on Windows 10 and newer, Linux, macOS and Android. Pick your system below.
+Voidstrap is free and runs on Windows 10 and newer, Linux, macOS, FreeBSD and Android. Pick your system below.
 
 ## Windows
 
@@ -52,7 +52,11 @@ You can also download any of these from the [latest release](https://github.com/
 
 On Linux, Voidstrap runs Roblox through [Sober](https://sober.vinegarhq.org) and Studio through [Vinegar](https://github.com/vinegarhq/vinegar), and sets them up for you. See [Linux](/platforms/linux/) for other choices.
 
-Using Gentoo, NixOS or FreeBSD? See [Gentoo and NixOS](/start/linux-distros/) or [FreeBSD](/platforms/freebsd/).
+Using Gentoo or NixOS? See [Gentoo and NixOS](/start/linux-distros/).
+
+## FreeBSD
+
+Download `Voidstrap_<version>_freebsd-x64.tar.gz` from the [latest release](https://github.com/KloBraticc/Voidstrap/releases/latest), then follow the [FreeBSD guide](/platforms/freebsd/#download-and-install). FreeBSD support is in beta.
 
 ## Android
 

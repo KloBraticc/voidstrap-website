@@ -14,7 +14,7 @@ Try these in order, launching after each one:
 3. Turn on **Force Roblox reinstallation** in **Settings**, on the **Game** tab.
 4. Restart your computer.
 
-On Linux, also see [Linux problems](/platforms/linux/#something-is-wrong).
+On Linux or FreeBSD, also see [Linux problems](/platforms/linux/#something-is-wrong) or [FreeBSD problems](/platforms/freebsd/#something-is-wrong).
 
 ## My changes don't do anything
 

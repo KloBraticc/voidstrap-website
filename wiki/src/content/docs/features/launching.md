@@ -26,7 +26,7 @@ The arrow beside **Save and Launch** opens the version picker.
 | **Roblox VR** | Plays through SteamVR, so it needs Steam. Windows only |
 | **Smoothie** | An unofficial client that runs the Android version of Roblox on Windows. Coming in v2.1 |
 
-On Linux you choose a runtime instead. See [Linux](/platforms/linux/#choosing-a-runtime).
+On Linux and FreeBSD you run Roblox through another program instead. See [Linux](/platforms/linux/#choosing-a-runtime) and [FreeBSD](/platforms/freebsd/#rosemary).
 
 :::danger[Roblox VNG is a one way trip]
 Signing in to VNG for the first time moves your account to VNG, and you can no longer use it in the global Roblox app. Voidstrap cannot undo that, and neither can uninstalling VNG.
@@ -87,7 +87,7 @@ Title and icon options also work on Linux. On Wayland they need [XWayland](/plat
 
 ## Snap Tap
 
-When you hold two opposite keys, like `A` and `D`, the last one you pressed wins instead of both cancelling out. The default groups are `A D` and `W S`, and you can change them. Find it on **Deployment**, in the **Roblox** tab, on Windows and Linux.
+When you hold two opposite keys, like `A` and `D`, the last one you pressed wins instead of both cancelling out. The default groups are `A D` and `W S`, and you can change them. Find it on **Deployment**, in the **Roblox** tab, on Windows, Linux and FreeBSD.
 
 :::caution
 Some games may not allow this. Check their rules first.

@@ -56,4 +56,4 @@ Lets games move, resize, retitle and fade the Roblox window. Windows only and of
 
 ## Looking for something else?
 
-Snap Tap, controllers and the FPS unlocker are on [Deployment](/features/launching/). Linux runtimes add their own tabs here, covered in [Linux](/platforms/linux/).
+Snap Tap, controllers and the FPS unlocker are on [Deployment](/features/launching/). Linux and FreeBSD runtimes add their own tabs here, covered in [Linux](/platforms/linux/) and [FreeBSD](/platforms/freebsd/#rosemary).

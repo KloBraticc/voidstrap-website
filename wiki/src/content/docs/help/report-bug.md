@@ -19,6 +19,7 @@ Describe one problem per report, and include:
 | System | Also include |
 | --- | --- |
 | Linux | Distribution, package format, desktop session, Roblox runtime (Sober, Mocktail, Rosemary or Vinegar) |
+| FreeBSD | FreeBSD version, desktop and Rosemary version |
 | macOS | macOS version, Intel or Apple silicon |
 | Android | App flavor (`play` or `direct`), and Shizuku, ADB or root |
 
