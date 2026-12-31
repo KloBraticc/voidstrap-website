@@ -1,0 +1,57 @@
+---
+import { loadNews, renderNews } from "../../functions/_lib/news.js";
+import Backdrop from "../components/Backdrop.astro";
+import Sprite from "../components/Sprite.astro";
+import Votes from "../components/Votes.astro";
+import { newsPictures } from "../data/news-pictures.js";
+import Base from "../layouts/Base.astro";
+
+const posts = await loadNews().catch(() => []);
+const pictures = await newsPictures(posts);
+---
+<Base title="News | Voidstrap" description="Voidstrap releases and announcements, newest first.">
+  <main>
+    <header>
+      <Backdrop />
+      <h1>News</h1>
+      <p>Releases and announcements, newest first.</p>
+    </header>
+    <div id="posts" data-pictures={encodeURIComponent(JSON.stringify(pictures))} set:html={String(renderNews(posts, pictures))} />
+  </main>
+  <Sprite names={["like", "dislike"]} />
+  <Votes />
+</Base>
+
+<style>
+  main { min-height: 100svh; }
+  header { --shade: linear-gradient(180deg, rgb(11 11 13 / .45), rgb(11 11 13 / .7) 55%, var(--bg)); position: relative; isolation: isolate; display: grid; place-content: center; gap: .4rem; min-height: 260px; padding: 2.5rem 1.5rem 4.5rem; text-align: center; }
+  h1 { font-size: clamp(2.4rem, 6vw, 3.6rem); font-weight: 800; letter-spacing: -.02em; }
+  header p { color: var(--soft); }
+</style>
+
+<style is:global>
+  #posts { position: relative; display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: dense; gap: 1rem; max-width: 1184px; margin: -2.5rem auto 0; padding: 0 1.5rem 3rem; }
+  #posts > .note { grid-column: 1 / -1; padding: 4rem 0; text-align: center; }
+  .post { display: grid; grid-template-rows: auto 1fr; overflow: hidden; border: 1px solid var(--edge); border-radius: 12px; background: var(--panel); scroll-margin-top: 1rem; }
+  .post:target { border-color: var(--accent); }
+  .post img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: top; border-bottom: 1px solid var(--edge); }
+  .post .text { grid-row: 2; display: grid; grid-template-rows: auto auto 1fr auto; gap: .5rem; padding: 1.4rem 1.6rem; }
+  .post time { grid-row: 1; color: var(--accent); font: 500 .8rem var(--mono); }
+  .post h2 { grid-row: 2; font-size: 1.35rem; font-weight: 700; }
+  .post h2 a { text-decoration: none; }
+  .post h2 a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .post p { grid-row: 3; max-width: 70ch; color: var(--soft); white-space: pre-line; overflow-wrap: anywhere; }
+  .post .actions { grid-row: 4; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .5rem; }
+  .post .votes { margin-left: auto; }
+  .post:first-child, .post:has(img) { grid-column: 1 / -1; }
+  .post:first-child h2 { font-size: clamp(1.6rem, 4vw, 2.4rem); }
+  @media (min-width: 861px) {
+    .post:has(img) { grid-template-columns: 1.2fr 1fr; grid-template-rows: auto; }
+    .post:has(img) .text { grid-area: 1 / 1; padding: 2.2rem; }
+    .post img { grid-area: 1 / 2; border-bottom: 0; border-left: 1px solid var(--edge); }
+  }
+  @media (max-width: 860px) {
+    #posts { grid-template-columns: 1fr; padding-inline: .9rem; }
+    .post .text { padding: 1.1rem; }
+  }
+</style>
