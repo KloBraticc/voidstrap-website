@@ -11,94 +11,90 @@
 
 <p align="center">
   <a href="https://voidstrapp.pages.dev">Website</a> ·
+  <a href="https://voidstrapp.pages.dev/news">News</a> ·
   <a href="https://wiki.voidstrapp.pages.dev">Wiki</a> ·
   <a href="https://github.com/KloBraticc/Voidstrap">Voidstrap</a>
 </p>
 
-## Stack
+## How it works
 
-- [Svelte 5](https://svelte.dev) and [Vite 6](https://vite.dev) for the site
-- A tiny [Rust](https://www.rust-lang.org) preview server built on [axum](https://github.com/tokio-rs/axum)
-- Hosted on [Cloudflare Pages](https://pages.cloudflare.com)
+Every page is plain HTML made ahead of time by [Astro](https://astro.build), with its styles and small scripts inside the page. There is no framework in the browser, so a page needs one request plus fonts and pictures. [Cloudflare Pages](https://pages.cloudflare.com) hosts it, and the code in `functions` runs the voting API and fills the news, mods and invite pages.
 
-No frameworks on top, no trackers beyond Cloudflare's cookie free analytics, and no external fonts or scripts.
+No trackers beyond Cloudflare's cookie free analytics, and no external fonts.
 
-## Run it
+## Commands
 
-You need [Node.js](https://nodejs.org) 20 or newer.
+You need [Node.js](https://nodejs.org) 22.23.4 or newer. Run `npm install` once.
 
-```bash
-npm install
-npm run dev
-```
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Edit pages with live reload |
+| `npm run build` | Build the site into `dist` |
+| `npm run check` | Check the built pages, links and the API the app uses |
+| `npm run preview` | Run the built site with its API, headers and redirects, like Cloudflare |
+| `npm run deploy` | Build, check and publish to voidstrapp.pages.dev |
 
-Open the address Vite prints, usually `http://localhost:5173`.
+Voting works in `npm run preview` after `npx wrangler d1 migrations apply voidstrap-mod-votes --local` and with a `.dev.vars` file that sets `VOTE_RATE_SECRET`, `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET`. Use the [Turnstile test keys](https://developers.cloudflare.com/turnstile/troubleshooting/testing/).
 
-## Build
+## Common changes
 
-```bash
-npm run build
-```
+| Change | Where |
+| --- | --- |
+| Links, menu, footer and install commands | `src/data/site.js` |
+| Icons | `src/data/icons.js` |
+| Text and look of a page | `src/pages` |
+| Colors, fonts and buttons | `src/styles/global.css` |
+| News posts | [VoidstrapNews-](https://github.com/KloBraticc/VoidstrapNews-), they appear by themselves |
+| Mods | [voidstrap-mods-library](https://github.com/KloBraticc/voidstrap-mods-library), they appear by themselves |
+| Old links and short links | `public/_redirects` |
+| Security and cache headers | `public/_headers`, and the page policy in `astro.config.mjs` |
+| Cloudflare settings | `wrangler.jsonc` |
 
-The finished site lands in `dist/`.
+A new file in `src/pages` is a new page. Put pictures in `src/assets` so the build shrinks them, and files that need a fixed address in `public`.
 
-## Mod voting
+## News
 
-The mod library uses a dedicated Cloudflare D1 database through the `MOD_VOTES` Pages binding, with `migrations/0001_mod_votes.sql` and `migrations/0002_mod_votes_network_identity.sql` and `migrations/0003_mod_vote_global_limits.sql` applied, a strong random `VOTE_RATE_SECRET` Pages secret, and a Cloudflare Turnstile widget whose site key is the `TURNSTILE_SITE_KEY` variable and whose secret is the `TURNSTILE_SECRET` Pages secret. Every vote must pass Turnstile, each mod accepts at most 60 vote changes a minute and 1000 a day, and voting pauses site wide for five minutes when more than 300 votes arrive in a minute. Automated clients are refused before any work happens. Each network gets one vote per mod: the server identifies voters by a keyed hash of their network address, so switching browsers or clearing storage does not grant another vote. Raw IP addresses and locations are never stored or returned.
+`/news` shows `feed.json` from VoidstrapNews-, the same feed as the app. New posts show up within a few minutes without a deploy. Pictures must be hosted on `raw.githubusercontent.com`. The build makes small copies of them, and newer pictures load in full size until the next deploy.
 
-The same votes cover Voidstrap News posts in the app: a vote id of `news/<id>` is accepted when that `id` exists in `feed.json` of the VoidstrapNews repository, and every other id must be a mod in the library index.
+## Voting
 
-A page load makes one request for all totals and the visitor's own votes. If the API is unavailable, the page shows the last saved counts and disables voting.
+`/api/mod-votes` holds the likes of mods and news posts, `/api/game-of-the-month` the monthly game vote. Both use the D1 database `voidstrap-mod-votes`, the `VOTE_RATE_SECRET` and `TURNSTILE_SECRET` Pages secrets and a Cloudflare Turnstile widget.
 
-## Game of the Month
+- Every vote must pass Turnstile. A mod accepts at most 60 changes a minute and 1000 a day, and voting pauses site wide for five minutes after more than 300 votes in a minute.
+- Each network has one vote per mod. The server only stores a keyed hash of the network address, never the address or a location.
+- A vote link opened outside the app asks first, so a shared link cannot spend someone's vote.
+- Game of the Month follows UTC months. Voting closes 48 hours before the month ends, a vote cannot be changed, ties go to the game that got there first, and a game needs more than 65,000 visits, which the server reads from Roblox.
+- The voter hash of Game of the Month uses a different key every month, so votes cannot be linked between months or to mod votes.
 
-`/api/game-of-the-month` runs the monthly game vote in the app. It uses the same D1 database, secrets, Turnstile widget and network checks as mod voting, with `migrations/0004_game_of_the_month.sql` applied.
+The app reads both addresses with the User-Agent `Voidstrap/<version>` and opens `/vote`, which ends on `/vote/done` with the result in the address. `npm run check` fails when that changes.
 
-- Months follow UTC. Voting closes 48 hours before the month ends and the winner stays up until the reset. Every vote is stored under its month, so a new month starts empty without a scheduled job.
-- Each network gets one vote a month and it cannot be changed. The voter hash uses a different key every month, so votes cannot be linked between months or to mod votes. Opening a vote link outside the app always asks first, so a shared link cannot spend someone's vote. A signed cookie that expires at the reset stops the same browser from voting again after its address changes.
-- A game needs more than 65,000 visits. The server reads the visit count from Roblox before it saves a vote and never trusts a number from the app.
-- Ties go to the game that reached the vote count first.
+## Limits
 
-## API limits
+`functions/_middleware.js` limits every route per network and blocks repeat offenders of the API for 15 minutes. Automated clients cannot use the API.
 
-Every `/api` route is rate limited per network in `functions/api/_middleware.js`, and repeat offenders are blocked for 15 minutes.
-
-## Preview like production
-
-The Rust server serves `dist/` with the exact same headers and redirects as Cloudflare, read straight from `public/_headers` and `public/_redirects`.
-
-```bash
-npm run build
-cd server
-cargo run --release
-```
-
-Then open `http://localhost:8080`. Set `PORT` to use a different port.
-
-## Layout
+## Folders
 
 | Path | What lives there |
 | --- | --- |
-| `src/pages` | The home page and the not found page |
-| `src/components` | Buttons, the animated logo, the hero backdrop and the vine |
-| `src/data` | Site text, links and download data |
-| `public/assets` | Fonts and images |
-| `public/_headers` | Security and cache headers |
-| `public/_redirects` | Old links and short links |
-| `public/install.sh` | The Linux quick installer |
-| `public/quick-install.ps1` | The Windows quick installer |
-| `server` | The Rust preview server |
+| `src` | Pages, components, styles and data |
+| `functions` | The API and the pages filled on request |
+| `migrations` | The voting database |
+| `public` | Installers, headers, redirects and icons, copied as they are |
+| `scripts` | The checks |
+| `server` | A small [Rust](https://www.rust-lang.org) server for the static pages, run `cargo run` in it after a build |
 | `wiki` | The [wiki](https://wiki.voidstrapp.pages.dev), built with Astro Starlight |
+
+To publish the wiki, run `npm ci`, `npm run build` and `npx wrangler pages deploy dist --project-name voidstrapp --branch wiki` in `wiki`.
 
 ## Security
 
-Every page is served with a strict Content Security Policy, HSTS preload, cross origin isolation and a locked down Permissions Policy. See `public/_headers`.
+Every page has a strict Content Security Policy, HSTS preload and a locked down Permissions Policy.
 
 Found a security problem? Please report it privately through [GitHub security advisories](https://github.com/KloBraticc/Voidstrap/security/advisories/new) instead of opening an issue.
 
 ## Contributing
 
-Issues and pull requests are welcome. Keep changes small and focused, and run `npm run build` before opening a pull request.
+Issues and pull requests are welcome. Keep changes small and focused, and run `npm run build` and `npm run check` before opening a pull request.
 
 ## License
 
