@@ -52,7 +52,7 @@ export async function onRequestGet(context) {
   const [kind, action] = LABELS[invite.kind];
   const title = `${action} in ${name}`;
   const description = describe(game, action, name);
-  const image = game?.thumb || game?.icon || `${SITE}/assets/img/shots/home.webp`;
+  const image = game?.thumb || game?.icon;
   const address = `${SITE}/join${url.search}`;
   const oembed = new URLSearchParams({ placeId: invite.placeId, ...(game ? { creator: game.creator, playing: game.playing, visits: game.visits } : {}) });
   return new HTMLRewriter()
@@ -61,8 +61,7 @@ export async function onRequestGet(context) {
     .on('meta[property="og:title"]', attribute("content", title))
     .on('meta[property="og:url"]', attribute("content", address))
     .on('link[rel="canonical"]', attribute("href", address))
-    .on('meta[property="og:image"]', attribute("content", image))
-    .on('meta[property="og:image:alt"]', attribute("content", name))
+    .on('meta[name="twitter:card"]', { element: (element) => { if (image) element.replace(String(html`<meta property="og:image" content="${image}"><meta property="og:image:alt" content="${name}"><meta name="twitter:card" content="summary_large_image">`), { html: true }); } })
     .on('meta[property="og:site_name"]', attribute("content", ["Voidstrap", kind, (game?.genres || []).join(" · ")].filter(Boolean).join("  •  ")))
     .on('meta[name="theme-color"]', attribute("content", game?.color || "#a77bff"))
     .on("head", { element: (element) => { element.append(String(html`<link rel="alternate" type="application/json+oembed" href="${SITE}/oembed?${oembed}">`), { html: true }); } })

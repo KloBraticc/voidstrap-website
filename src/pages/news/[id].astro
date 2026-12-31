@@ -19,7 +19,7 @@ const { post, posts, pictures } = Astro.props;
 const { cover, text, facts, more } = renderPost(post, posts, pictures);
 const release = releases.find(({ url }) => post.links.some((link) => link.url === url));
 ---
-<Base title={`${post.title} | Voidstrap news`} description={post.body} image={post.image || undefined}>
+<Base title={`${post.title} | Voidstrap news`} description={post.body}>
   <main data-pictures={encodeURIComponent(JSON.stringify(pictures))}>
     <header data-part="cover" set:html={String(cover)} />
     <div class="wrap story" data-open-each="2">

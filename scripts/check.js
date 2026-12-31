@@ -29,6 +29,7 @@ function checkPages() {
     const html = read(page);
     assert.match(html, /http-equiv="content-security-policy"[^>]*default-src 'none'/, `${page} has no content security policy`);
     assert.doesNotMatch(html, /<[^>]+\son\w+=/i, `${page} has an inline event handler`);
+    assert.doesNotMatch(html, /og:image/, `${page} has a picture in its link preview`);
     for (const [, path] of html.matchAll(/(?:href|src)="(\/[^"#?]*)/g)) assert(resolves(path), `${page} links to ${path}, which does not exist`);
   }
   for (const [from, to] of redirects) assert(resolves(to), `${from} redirects to ${to}, which does not exist`);
