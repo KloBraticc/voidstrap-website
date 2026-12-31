@@ -2,6 +2,7 @@ const STORE = "voidstrap";
 const KEEP_SECONDS = 86400;
 const RETRY_SECONDS = 30;
 const PATIENCE_MS = 200;
+const PATIENT_AFTER_SECONDS = 600;
 const MAX_ITEMS = 500;
 const memory = new Map();
 
@@ -48,5 +49,6 @@ export async function cached(context, name, load, seconds) {
   if (old === undefined) return refresh;
   const settled = refresh.catch(() => old);
   context.waitUntil(settled);
+  if (now - item.next < PATIENT_AFTER_SECONDS) return old;
   return Promise.race([settled, new Promise((resolve) => setTimeout(resolve, PATIENCE_MS, old))]);
 }
