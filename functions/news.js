@@ -8,8 +8,7 @@ export async function onRequestGet(context) {
   return new HTMLRewriter().on("#posts", {
     element(element) {
       const pictures = JSON.parse(decodeURIComponent(element.getAttribute("data-pictures")));
-      element.removeAttribute("data-pictures");
-      content(renderNews(posts, pictures)).element(element);
+      content(renderNews(posts, pictures, Number(element.getAttribute("data-size")))).element(element);
     }
   }).transform(page);
 }

@@ -1,4 +1,5 @@
 import { getImage, inferRemoteSize } from "astro:assets";
+import { loadNews } from "../../functions/_lib/news.js";
 
 const WIDTH = 960;
 
@@ -9,7 +10,8 @@ async function shrink(address) {
   return [address, { src, ...size }];
 }
 
-export async function newsPictures(posts) {
+export async function buildNews() {
+  const posts = await loadNews().catch(() => []);
   const results = await Promise.allSettled(posts.filter((post) => post.image).map((post) => shrink(post.image)));
-  return Object.fromEntries(results.filter((result) => result.status === "fulfilled").map((result) => result.value));
+  return { posts, pictures: Object.fromEntries(results.filter((result) => result.status === "fulfilled").map((result) => result.value)) };
 }

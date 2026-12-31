@@ -12,6 +12,7 @@
 <p align="center">
   <a href="https://voidstrapp.pages.dev">Website</a> ·
   <a href="https://voidstrapp.pages.dev/news">News</a> ·
+  <a href="https://voidstrapp.pages.dev/changelog">Changelog</a> ·
   <a href="https://wiki.voidstrapp.pages.dev">Wiki</a> ·
   <a href="https://github.com/KloBraticc/Voidstrap">Voidstrap</a>
 </p>
@@ -45,6 +46,7 @@ Voting works in `npm run preview` after `npx wrangler d1 migrations apply voidst
 | Text and look of a page | `src/pages` |
 | Colors, fonts and buttons | `src/styles/global.css` |
 | News posts | [VoidstrapNews-](https://github.com/KloBraticc/VoidstrapNews-), they appear by themselves |
+| Changelog | The [release notes](https://github.com/KloBraticc/Voidstrap/releases) on GitHub, they appear by themselves |
 | Mods | [voidstrap-mods-library](https://github.com/KloBraticc/voidstrap-mods-library), they appear by themselves |
 | Old links and short links | `public/_redirects` |
 | Security and cache headers | `public/_headers`, and the page policy in `astro.config.mjs` |
@@ -54,7 +56,15 @@ A new file in `src/pages` is a new page. Put pictures in `src/assets` so the bui
 
 ## News
 
-`/news` shows `feed.json` from VoidstrapNews-, the same feed as the app. New posts show up within a few minutes without a deploy. Pictures must be hosted on `raw.githubusercontent.com`. The build makes small copies of them, and newer pictures load in full size until the next deploy.
+`/news` lists `feed.json` from VoidstrapNews-, the same feed as the app, and `/news/<id>` shows one post. New posts show up within a few minutes without a deploy. Pictures must be hosted on `raw.githubusercontent.com`. The build makes small copies of them, and newer pictures load in full size until the next deploy. A post without a picture gets a part of the artwork in `src/assets/art`.
+
+A post that links to a Voidstrap release also shows what changed in it, from the next deploy on.
+
+## Changelog
+
+`/changelog` is made from the release notes on GitHub. The build saves all of them in the page and the browser adds newer ones, so a release shows up without a deploy.
+
+Write the notes with `## Added`, `## Improved`, `## Fixed` and `## Removed`, and a `###` title for every topic below them. The page leaves out Links, Credits, Thanks, Dependencies and What's Next.
 
 ## Voting
 

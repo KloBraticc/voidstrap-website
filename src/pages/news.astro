@@ -1,71 +1,40 @@
 ---
-import { loadNews, renderNews } from "../../functions/_lib/news.js";
+import { renderNews } from "../../functions/_lib/news.js";
 import cover from "../assets/news.jpg";
-import Backdrop from "../components/Backdrop.astro";
-import NewsReader from "../components/NewsReader.astro";
+import Browse from "../components/Browse.astro";
+import Cover from "../components/Cover.astro";
+import DownloadBanner from "../components/DownloadBanner.astro";
+import Pager from "../components/Pager.astro";
 import Sprite from "../components/Sprite.astro";
-import Votes from "../components/Votes.astro";
-import { newsPictures } from "../data/news-pictures.js";
+import { buildNews } from "../data/news.js";
 import Base from "../layouts/Base.astro";
+import "../styles/news.css";
 
-const posts = await loadNews().catch(() => []);
-const pictures = await newsPictures(posts);
+const SIZE = 15;
+const { posts, pictures } = await buildNews();
 ---
 <Base title="News | Voidstrap" description="Voidstrap releases and announcements, newest first.">
   <main>
-    <header>
-      <Backdrop image={cover} />
-      <h1>News</h1>
-      <p>Releases and announcements, newest first.</p>
-    </header>
-    <div id="posts" data-pictures={encodeURIComponent(JSON.stringify(pictures))} set:html={String(renderNews(posts, pictures))} />
+    <Cover title="News" line="Releases and announcements, newest first." image={cover} />
+    <div class="wrap">
+      <Browse kinds={[["release", "Releases"], ["announcement", "Announcements"]]} />
+      <div class="posts" id="posts" data-size={SIZE} data-pictures={encodeURIComponent(JSON.stringify(pictures))} set:html={String(renderNews(posts, pictures, SIZE))} />
+      <Pager />
+      <DownloadBanner />
+    </div>
   </main>
-  <Sprite names={["like", "dislike", "external"]} />
-  <Votes />
-  <NewsReader />
+  <Sprite names={["arrow"]} />
 </Base>
 
+<script>
+  import { browse } from "../scripts/browse.js";
+
+  browse(document.getElementById("posts"));
+</script>
+
 <style>
-  main { min-height: 100svh; user-select: none; -webkit-user-select: none; }
-  header { --focus: center 45%; --shade: linear-gradient(180deg, rgb(11 11 13 / .3), rgb(11 11 13 / .5) 45%, var(--bg)); position: relative; isolation: isolate; display: grid; place-content: center; gap: .4rem; min-height: clamp(280px, 23vw, 600px); padding: 2rem 1.5rem 4.5rem; text-align: center; text-shadow: 0 2px 14px rgb(0 0 0 / .8); }
-  h1 { font: 700 clamp(2.2rem, 5vw, 3.2rem)/1.1 var(--sans); letter-spacing: -.03em; }
-  p { color: #e4e4ea; }
+  main { --focus: center 48%; }
   @media (max-width: 860px) {
-    header { --zoom: 150%; --shift: 0 -22%; }
-  }
-</style>
-
-<style is:global>
-  #posts { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; max-width: 1048px; margin: -2.5rem auto 0; padding: 0 1.5rem 3rem; }
-  #posts > .note { grid-column: 1 / -1; padding: 4rem 0; text-align: center; }
-  .post { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 1rem; padding: 1.1rem 1.25rem; border: 1px solid var(--edge); border-radius: 10px; background: var(--panel); scroll-margin-top: 1rem; transition: border-color .15s; }
-  .post:hover { border-color: rgb(255 255 255 / .26); }
-  .post .text { grid-area: 1 / 1; min-width: 0; }
-  .post time { color: var(--muted); font-size: .8rem; }
-  .post h2 { margin: .15rem 0 .3rem; font: 600 1.05rem/1.35 var(--sans); }
-  .post h2 a { text-decoration: none; }
-  .post h2 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
-  .post h2 a:focus-visible { outline: none; }
-  .post:has(h2 a:focus-visible) { outline: 2px solid var(--accent); }
-  .post p { display: -webkit-box; overflow: hidden; color: #a9a9b2; font-size: .92rem; line-height: 1.5; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; }
-  .post img { grid-area: 1 / 2; width: 144px; height: 81px; border-radius: 6px; object-fit: cover; object-position: top; }
-  .post .more { display: none; }
-
-  .post:first-child { grid-column: 1 / -1; isolation: isolate; align-content: end; min-height: 180px; padding: 1.6rem 1.8rem; overflow: hidden; background: linear-gradient(120deg, var(--panel) 40%, #3a2a5c); }
-  .post:first-child:has(img) { min-height: 380px; }
-  .post:first-child:has(img)::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, var(--panel) 30%, rgb(14 14 17 / .94) 44%, rgb(14 14 17 / .25) 75%, transparent); }
-  .post:first-child img { grid-area: auto; position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; border-radius: 0; }
-  .post:first-child time { color: #dcdce0; font-size: .85rem; }
-  .post:first-child h2 { margin: .3rem 0 .4rem; font-size: clamp(1.5rem, 3.5vw, 2rem); font-weight: 700; line-height: 1.2; letter-spacing: -.01em; }
-  .post:first-child p { max-width: 62ch; color: #dcdce0; font-size: 1rem; }
-
-  @media (max-width: 760px) {
-    #posts { grid-template-columns: 1fr; padding-inline: .9rem; }
-    .post { padding: 1rem; }
-    .post img { width: 96px; height: 60px; }
-    .post:first-child { padding: 1.2rem; }
-  }
-  @media (scripting: none) {
-    .post:target .more { position: relative; grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 1rem; }
+    main { --zoom: 150%; --shift: 0 -22%; }
   }
 </style>

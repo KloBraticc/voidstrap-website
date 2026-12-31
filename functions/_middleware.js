@@ -17,7 +17,7 @@ const API_LIMITS = {
 };
 const APP_ROUTES = new Set(["GET /api/mod-votes", "GET /api/game-of-the-month"]);
 const PAGE_LIMIT = 90;
-const INDEXED = new Set(["/mods", "/news"]);
+const INDEXED = /^\/(mods|news(\/[a-z0-9-]+)?)$/;
 const APP_AGENT = /^Voidstrap\/[0-9.]{1,20}$/;
 const BOT_AGENT = /bot|crawl|spider|slurp|curl|wget|python|httpie|httpx|aiohttp|requests|urllib|libwww|java\/|okhttp|go-http|node-fetch|axios|undici|got|postman|insomnia|scrapy|headless|phantom|selenium|puppeteer|playwright|electron|semrush|ahrefs|mj12|dotbot|petal|bytespider|gptbot|ccbot|claudebot|perplexity|zgrab|masscan|nmap|nikto|sqlmap|nuclei|burp|zap/i;
 const HEADERS = {
@@ -72,7 +72,7 @@ function refusal(request, path) {
   const route = api ? `${method} ${path}` : `${method} /${path.split("/")[1]}`;
   const limit = api ? API_LIMITS[route] : method === "GET" ? PAGE_LIMIT : 0;
   if (!limit) return deny(method === "GET" || method === "POST" ? 404 : 405);
-  if (url.search.length > (api ? 256 : 2048) || path.length > 64 || (request.headers.get("Cookie") || "").length > 4096) return deny(400);
+  if (url.search.length > (api ? 256 : 2048) || path.length > (api ? 64 : 128) || (request.headers.get("Cookie") || "").length > 4096) return deny(400);
   if (api && !fromBrowser(request) && !(APP_ROUTES.has(route) && APP_AGENT.test(request.headers.get("User-Agent") || ""))) return deny(403);
   if (method === "POST" && (request.headers.get("Sec-Fetch-Mode") !== "cors" || request.headers.get("Sec-Fetch-Site") !== "same-origin")) return deny(403);
   const client = networkOf(request);
@@ -86,6 +86,6 @@ export async function onRequest(context) {
   const response = refusal(context.request, path) || await context.next();
   const headers = new Headers(response.headers);
   for (const [name, value] of Object.entries(HEADERS)) if (!headers.has(name)) headers.set(name, value);
-  if (!INDEXED.has(path)) headers.set("X-Robots-Tag", "noindex");
+  if (!INDEXED.test(path) || !response.ok) headers.set("X-Robots-Tag", "noindex");
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }

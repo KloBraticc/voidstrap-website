@@ -1,0 +1,86 @@
+---
+import { changelogIcons, renderRelease } from "../../../functions/_lib/changelog.js";
+import { renderPost } from "../../../functions/_lib/news.js";
+import DownloadBanner from "../../components/DownloadBanner.astro";
+import Sprite from "../../components/Sprite.astro";
+import Votes from "../../components/Votes.astro";
+import { buildNews } from "../../data/news.js";
+import { releases } from "../../data/releases.js";
+import Base from "../../layouts/Base.astro";
+import "../../styles/changelog.css";
+import "../../styles/news.css";
+
+export async function getStaticPaths() {
+  const { posts, pictures } = await buildNews();
+  return posts.map((post) => ({ params: { id: post.id }, props: { post, posts, pictures } }));
+}
+
+const { post, posts, pictures } = Astro.props;
+const { cover, text, facts, more } = renderPost(post, posts, pictures);
+const release = releases.find(({ url }) => post.links.some((link) => link.url === url));
+---
+<Base title={`${post.title} | Voidstrap news`} description={post.body} image={post.image || undefined}>
+  <main data-pictures={encodeURIComponent(JSON.stringify(pictures))}>
+    <header data-part="cover" set:html={String(cover)} />
+    <div class="wrap story">
+      <article data-part="text" set:html={String(text)} />
+      <aside data-part="facts" set:html={String(facts)} />
+      {release && <Fragment set:html={String(renderRelease(release))} />}
+      <section class="more">
+        <h2>More news<a href="/news">All news</a></h2>
+        <div class="posts" data-part="more" set:html={String(more)} />
+      </section>
+      <DownloadBanner />
+    </div>
+  </main>
+  <Sprite names={[...(release ? changelogIcons : []), "arrow", "check", "clock", "dislike", "external", "facebook", "like", "link", "x"]} />
+  <Votes />
+</Base>
+
+<script>
+  const copy = document.getElementById("copy");
+  const icon = copy.querySelector("use");
+
+  copy.addEventListener("click", async () => {
+    await navigator.clipboard.writeText(location.origin + location.pathname);
+    icon.setAttribute("href", "#icon-check");
+    copy.ariaLabel = "Link copied";
+    setTimeout(() => {
+      icon.setAttribute("href", "#icon-link");
+      copy.ariaLabel = "Copy the link";
+    }, 2000);
+  });
+</script>
+
+<style is:global>
+  [data-part="cover"] { position: relative; isolation: isolate; display: grid; align-items: center; min-height: clamp(260px, 25vw, 520px); padding: 2rem 1.5rem; overflow: hidden; text-shadow: 0 2px 14px rgb(0 0 0 / .8); user-select: none; -webkit-user-select: none; }
+  [data-part="cover"]::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(11 11 13 / .45), rgb(11 11 13 / .6) 55%, var(--bg)); }
+  [data-part="cover"] .scene { inset: -12px; background-size: cover; filter: blur(5px); }
+  [data-part="cover"] > div:last-child { width: min(1184px, 100%); margin: 0 auto; }
+  [data-part="cover"] h1 { margin: .2rem 0 .5rem; font-size: clamp(2rem, 4.4vw, 3.2rem); font-weight: 800; line-height: 1.05; text-transform: uppercase; }
+  [data-part="cover"] .kind { font-size: 1.1rem; }
+  [data-part="cover"] .kind + h1 + p { color: #e4e4ea; font-size: 1.1rem; }
+
+  .story { grid-template-columns: minmax(0, 1fr) 21rem; align-items: start; column-gap: 1.4rem; }
+  .story > section { grid-column: 1 / -1; }
+  .story .notes { max-height: 518px; }
+  .story > .release + .more { grid-column: 2; }
+  .story > .release + .more .posts { grid-template-columns: minmax(0, 1fr); gap: .9rem; }
+  [data-part="text"] { overflow: hidden; border: 1px solid var(--edge); border-radius: 14px; background: var(--panel); }
+  [data-part="text"] > p { padding: 1.5rem 1.7rem; font-size: 1.08rem; line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; }
+  [data-part="text"] footer { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .9rem 1.4rem; border-top: 1px solid var(--edge); background: #131317; user-select: none; -webkit-user-select: none; }
+  [data-part="text"] footer a { display: inline-flex; align-items: center; gap: .5rem; min-height: 38px; padding: .3rem 1rem; border-radius: 8px; background: #c4a7ff; color: #1a1124; font-size: .92rem; font-weight: 600; text-decoration: none; }
+  [data-part="text"] footer a:hover { background: #d3bcff; }
+  [data-part="facts"] { display: grid; gap: .9rem; user-select: none; -webkit-user-select: none; }
+  [data-part="facts"] p { display: flex; align-items: center; justify-content: center; gap: .6rem; min-height: 56px; border: 1px solid var(--edge); border-radius: 14px; background: var(--panel); font-weight: 600; }
+  .share :is(a, button) { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: none; font-size: 1.1rem; }
+  .share :is(a, button):hover { background: rgb(255 255 255 / .08); }
+  .more > h2 { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 1rem; font-size: 1.5rem; font-weight: 800; text-transform: uppercase; user-select: none; -webkit-user-select: none; }
+  .more > h2 a { color: var(--accent); font: 600 .95rem var(--sans); text-decoration: none; text-transform: none; }
+  .more > h2 a:hover { text-decoration: underline; }
+  @media (max-width: 860px) {
+    .story { grid-template-columns: minmax(0, 1fr); }
+    .story > .release + .more { grid-column: 1; }
+    [data-part="facts"] { order: -1; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); font-size: .92rem; white-space: nowrap; }
+  }
+</style>

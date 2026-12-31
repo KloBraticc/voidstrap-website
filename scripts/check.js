@@ -4,8 +4,9 @@ import { DatabaseSync } from "node:sqlite";
 import { onRequest as guard } from "../functions/_middleware.js";
 import * as gameOfTheMonth from "../functions/api/game-of-the-month.js";
 import * as modVotes from "../functions/api/mod-votes.js";
+import { readNotes, renderReleases } from "../functions/_lib/changelog.js";
 import { parse } from "../functions/_lib/invite.js";
-import { renderNews } from "../functions/_lib/news.js";
+import { renderNews, renderPost } from "../functions/_lib/news.js";
 
 const SITE = "https://voidstrapp.pages.dev";
 const BROWSER = { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/143.0.0.0 Safari/537.36", "Accept-Language": "en" };
@@ -18,7 +19,9 @@ const read = (path) => readFileSync(path, "utf8");
 
 function checkPages() {
   const pages = globSync("dist/**/*.html").map((path) => path.replaceAll("\\", "/"));
-  for (const name of ["index", "mods", "news", "vote", "vote/done", "join", "404"]) assert(pages.includes(`dist/${name}.html`), `${name} was not built`);
+  for (const name of ["index", "mods", "news", "changelog", "vote", "vote/done", "join", "404"]) assert(pages.includes(`dist/${name}.html`), `${name} was not built`);
+  assert(pages.some((page) => page.startsWith("dist/news/")), "No news post was built, the feed could not be loaded");
+  assert(read("dist/changelog.html").includes('class="release'), "The changelog is empty, the releases could not be loaded");
   const routes = JSON.parse(read("dist/_routes.json")).include;
   const redirects = read("dist/_redirects").trim().split(/\r?\n/).map((line) => line.split(/\s+/));
   const resolves = (path) => path === "/" || redirects.some(([from]) => from === path) || ["", ".html"].some((end) => existsSync(`dist${path}${end}`));
@@ -119,6 +122,12 @@ async function checkApi() {
   assert.equal((await submit("/api/game-of-the-month", { universeId: GAME.id }, "203.0.113.6")).status, 423);
   Date.now = realNow;
 
+  const visit = (path) => guard({ request: new Request(SITE + path, { headers: { ...BROWSER, "CF-Connecting-IP": "203.0.113.7" } }), next: () => new Response("") });
+  const post = await visit(`/news/${"a".repeat(100)}`);
+  assert.equal(post.status, 200);
+  assert.equal(post.headers.has("X-Robots-Tag"), false);
+  assert.equal((await visit("/wrapped/2026/1")).headers.get("X-Robots-Tag"), "noindex");
+
   const burst = await Promise.all(Array.from({ length: 60 }, () => call("/api/mod-votes", { ip: "203.0.113.9" })));
   assert.equal(burst.filter((response) => response.status === 200).length, 40);
   assert(Number(burst.at(-1).headers.get("Retry-After")) > 0);
@@ -131,7 +140,14 @@ function checkText() {
   assert.equal(invite("placeId=1&accessCode=00000000-0000-0000-0000-00000000000A").kind, "private");
   assert(!invite("placeId=1&launchData=%26gameInstanceId%3D1").deeplink.includes("&gameInstanceId"));
   const post = { id: "a", title: "<script>", body: "\"'&", date: "", image: "", links: [] };
-  assert(!String(renderNews([post])).includes("<script>"));
+  assert(!String(renderNews([post], {}, 1)).includes("<script>"));
+  assert(!Object.values(renderPost(post, [post], {})).join("").includes("<script>"));
+  const body = "Hello\n\n## Added\n\n### Sound\n\nA new tab:\n\n- One\n- Two\n\n## Fixed\n\n### Sound\n\n- **Loud** <script>\n\n## Links\n\n- Hidden";
+  const notes = readNotes(body);
+  assert.equal(notes.intro[0].text, "Hello");
+  assert.deepEqual(notes.groups.map(([title, changes]) => [title, ...changes.map(({ kind }) => kind)]), [["Sound", "feature", "fix"]]);
+  const changelog = String(renderReleases([{ id: "v1", version: "1", url: SITE, date: "2026-01-01", body }], 1));
+  assert(changelog.includes("<b>Loud</b> &lt;script&gt;") && !changelog.includes("Hidden"));
 }
 
 checkPages();
