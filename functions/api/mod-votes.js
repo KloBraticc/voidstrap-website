@@ -1,43 +1,19 @@
-import { bump, fail, hostedNetwork, humanVerified, json, rateLimited, readBody, sameOrigin, voterOf } from "../_lib/voting.js";
+import { cached } from "../_lib/cache.js";
+import { fail, json } from "../_lib/http.js";
+import { loadLibrary } from "../_lib/library.js";
+import { loadNews } from "../_lib/news.js";
+import { bump, hostedNetwork, humanVerified, rateLimited, readBody, sameOrigin, voterOf } from "../_lib/voting.js";
 
 const MOD_LIMIT_PER_MINUTE = 60;
 const MOD_LIMIT_PER_DAY = 1000;
 const SITE_LIMIT_PER_MINUTE = 300;
 const SITE_PAUSE_MS = 5 * 60000;
-const LIBRARY_URL = "https://raw.githubusercontent.com/KloBraticc/voidstrap-mods-library/index/index.json";
-const NEWS_URL = "https://raw.githubusercontent.com/KloBraticc/VoidstrapNews-/main/feed.json";
-const MOD_ID = /^(?:[0-9]{1,20}\/[a-z0-9][a-z0-9._-]{0,99}|news\/[a-z0-9][a-z0-9-]{0,99})$/i;
+const VOTE_ID = /^(?:[0-9]{1,20}\/[a-z0-9][a-z0-9._-]{0,99}|news\/[a-z0-9][a-z0-9-]{0,99})$/i;
 
-async function getModIds(context) {
-  const cache = typeof caches !== "undefined" ? caches.default : null;
-  const key = new Request(new URL("/cache/mod-vote-library", context.request.url));
-  let response = cache && await cache.match(key);
-  if (!response) {
-    const upstream = await fetch(LIBRARY_URL, { cf: { cacheTtl: 300 } });
-    if (!upstream.ok) throw new Error("Library unavailable");
-    response = json(await upstream.json(), 200, "public, max-age=300");
-    if (cache) context.waitUntil(cache.put(key, response.clone()));
-  }
-  const library = await response.json();
-  const blocked = new Set((library.blocked || []).map((item) => typeof item === "string" ? item : item?.id));
-  return new Set((library.mods || []).map((mod) => mod?.id).filter((id) => typeof id === "string" && !blocked.has(id)));
+async function voteTargetExists(context, id) {
+  if (id.startsWith("news/")) return (await cached(context, "news", loadNews, 60)).some((post) => `news/${post.id}` === id);
+  return (await cached(context, "library", loadLibrary, 60)).mods.some((mod) => mod.id === id);
 }
-
-async function getNewsIds(context) {
-  const cache = typeof caches !== "undefined" ? caches.default : null;
-  const key = new Request(new URL("/cache/news-vote-feed", context.request.url));
-  let response = cache && await cache.match(key);
-  if (!response) {
-    const upstream = await fetch(NEWS_URL, { cf: { cacheTtl: 120 } });
-    if (!upstream.ok) throw new Error("News unavailable");
-    response = json(await upstream.json(), 200, "public, max-age=120");
-    if (cache) context.waitUntil(cache.put(key, response.clone()));
-  }
-  const feed = await response.json();
-  return new Set((feed.posts || []).map((post) => post?.id).filter((id) => typeof id === "string").map((id) => "news/" + id));
-}
-
-const voteTargetExists = async (context, id) => (id.startsWith("news/") ? getNewsIds(context) : getModIds(context)).then((ids) => ids.has(id));
 
 async function globallyLimited(env, modId) {
   const now = Date.now();
@@ -89,7 +65,7 @@ export async function onRequestPost(context) {
     if (!voter) return fail(403, "Voting is unavailable from this network.");
     if (await rateLimited(env, voter, context)) return fail(429, "Too many votes. Please try again later.");
     const body = await readBody(request);
-    if (!body || typeof body.modId !== "string" || !MOD_ID.test(body.modId) || !Number.isInteger(body.vote) || ![-1, 0, 1].includes(body.vote)) {
+    if (!body || typeof body.modId !== "string" || !VOTE_ID.test(body.modId) || !Number.isInteger(body.vote) || ![-1, 0, 1].includes(body.vote)) {
       return fail(400, "Invalid request.");
     }
     if (!(await voteTargetExists(context, body.modId))) return fail(404, "Not found.");

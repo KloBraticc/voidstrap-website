@@ -1,9 +1,11 @@
-import { bump, fail, hmac, hostedNetwork, humanVerified, json, rateLimited, readBody, sameOrigin, voterOf } from "../_lib/voting.js";
+import { cached } from "../_lib/cache.js";
+import { fail, getJson, json, robloxImage } from "../_lib/http.js";
+import { bump, hmac, hostedNetwork, humanVerified, rateLimited, readBody, sameOrigin, voterOf } from "../_lib/voting.js";
 
 const MIN_VISITS = 65000;
 const LOCK_MS = 2 * 86400000;
 const VOTES_PER_MINUTE = 600;
-const POPULAR_TTL = 3 * 60000;
+const POPULAR_SECONDS = 180;
 const DETAIL_TTL = 10 * 60000;
 const DETAIL_BATCH = 50;
 const RANKING_TTL = 15000;
@@ -19,8 +21,6 @@ const RANKING = "SELECT universe_id, place_id, name, votes FROM gotm_games WHERE
 const icons = new Map();
 const details = new Map();
 const rankings = new Map();
-let popular = { until: 0, ids: [] };
-let popularRequest = null;
 
 const isId = (value) => Number.isSafeInteger(value) && value > 0;
 const monthKey = (time) => new Date(time).toISOString().slice(0, 7);
@@ -33,32 +33,9 @@ export function cycleAt(now) {
   return { month: monthKey(startsAt), previous: monthKey(startsAt - 1), closesAt, resetsAt, locked: now >= closesAt };
 }
 
-async function getJson(url) {
-  const response = await fetch(url, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(6000) });
-  if (!response.ok) throw new Error(`Upstream returned ${response.status}`);
-  return response.json();
-}
-
-async function loadPopular(context) {
-  const cache = typeof caches !== "undefined" ? caches.default : null;
-  const key = new Request(new URL("/cache/gotm-popular", context.request.url));
-  const hit = cache && await cache.match(key);
-  if (hit) return hit.json();
+async function loadPopular() {
   const data = await getJson(POPULAR_URL + crypto.randomUUID());
-  const ids = (data.games || []).map((game) => game?.universeId).filter(isId).slice(0, DETAIL_BATCH);
-  if (cache && ids.length) context.waitUntil(cache.put(key, json(ids, 200, `public, max-age=${POPULAR_TTL / 1000}`)));
-  return ids;
-}
-
-async function getPopular(context) {
-  if (popular.until > Date.now()) return popular.ids;
-  try {
-    popularRequest ??= loadPopular(context).finally(() => { popularRequest = null; });
-    popular = { until: Date.now() + POPULAR_TTL, ids: await popularRequest };
-  } catch {
-    popular = { until: Date.now() + 30000, ids: popular.ids };
-  }
-  return popular.ids;
+  return (data.games || []).map((game) => game?.universeId).filter(isId).slice(0, DETAIL_BATCH);
 }
 
 async function getDetails(ids) {
@@ -81,15 +58,6 @@ async function getDetails(ids) {
   return new Map(ids.map((id) => [id, details.get(id)?.game]).filter(([, game]) => game));
 }
 
-function safeIcon(value) {
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" && url.hostname.endsWith(".rbxcdn.com") ? url.href : null;
-  } catch {
-    return null;
-  }
-}
-
 async function loadIcons(ids) {
   const now = Date.now();
   const missing = ids.filter((id) => !(icons.get(id)?.until > now)).slice(0, 100);
@@ -98,7 +66,7 @@ async function loadIcons(ids) {
   try {
     const data = await getJson(ICON_URL + missing.join(","));
     for (const item of data.data || []) {
-      const url = item?.state === "Completed" ? safeIcon(item.imageUrl) : null;
+      const url = item?.state === "Completed" ? robloxImage(item.imageUrl) : null;
       if (url) icons.set(item.targetId, { url, until: now + ICON_TTL });
     }
   } catch {}
@@ -153,7 +121,7 @@ export async function onRequestGet(context) {
     const picked = isId(wanted) && !cycle.locked ? (await getDetails([wanted]).catch(() => new Map())).get(wanted) || null : null;
     let games = [];
     if (!cycle.locked) {
-      const [suggested, ranking] = await Promise.all([getPopular(context), getRanking(env, cycle.month, RANKING_SIZE)]);
+      const [suggested, ranking] = await Promise.all([cached(context, "gotm-popular", loadPopular, POPULAR_SECONDS).catch(() => []), getRanking(env, cycle.month, RANKING_SIZE)]);
       if (mine && !ranking.some((game) => game.id === mine)) ranking.push(...await getRanked(env, cycle.month, mine));
       const ranked = new Set(ranking.map((game) => game.id));
       const extra = suggested.filter((id) => !ranked.has(id));

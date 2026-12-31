@@ -1,3 +1,6 @@
+import { cached } from "./cache.js";
+import { networkOf } from "./network.js";
+
 const MAX_BODY = 4096;
 const RATE_LIMIT_PER_MINUTE = 20;
 const RATE_LIMIT_PER_DAY = 300;
@@ -7,55 +10,17 @@ const HOSTING_ORG = /amazon|aws|google cloud|microsoft|azure|digitalocean|linode
 const encoder = new TextEncoder();
 const keyCache = new Map();
 
-export const json = (data, status = 200, cache = "no-store") => Response.json(data, {
-  status,
-  headers: {
-    "Cache-Control": cache,
-    "X-Content-Type-Options": "nosniff",
-    "Cross-Origin-Resource-Policy": "same-origin",
-    ...(cache === "no-store" ? { "Vary": "*" } : {})
-  }
-});
-
-export const fail = (status, error) => json({ error }, status);
-
-function networkOf(ip) {
-  if (!ip) return null;
-  if (!ip.includes(":")) return /^\d{1,3}(\.\d{1,3}){3}$/.test(ip) ? ip : null;
-  const [head, tail = ""] = ip.toLowerCase().split("::");
-  const left = head ? head.split(":") : [];
-  const right = tail ? tail.split(":") : [];
-  if (left.length + right.length > 8 || [...left, ...right].some((part) => !/^[0-9a-f]{1,4}$/.test(part))) return null;
-  const full = [...left, ...Array(8 - left.length - right.length).fill("0"), ...right];
-  return full.slice(0, 3).map((part) => part.padStart(4, "0")).join(":") + ":" + full[3].padStart(4, "0").slice(0, 2) + "00::/56";
-}
-
 const ASN_LISTS = [
   "https://raw.githubusercontent.com/X4BNet/lists_vpn/main/input/datacenter/ASN.txt",
   "https://raw.githubusercontent.com/X4BNet/lists_vpn/main/input/vpn/ASN.txt"
 ];
-const ASN_LIST_TTL = 6 * 3600000;
-let listedAsns = null;
-let listedAt = 0;
+const ASN_LIST_SECONDS = 6 * 3600;
 
-async function loadListedAsns(context) {
-  if (listedAsns && Date.now() - listedAt < ASN_LIST_TTL) return listedAsns;
-  try {
-    const cache = typeof caches !== "undefined" ? caches.default : null;
-    const key = new Request(new URL("/cache/asn-blocklist", context.request.url));
-    let text = cache && await cache.match(key).then((r) => r?.text());
-    if (!text) {
-      const parts = await Promise.all(ASN_LISTS.map((url) => fetch(url, { signal: AbortSignal.timeout(4000), cf: { cacheTtl: 86400 } }).then((r) => (r.ok ? r.text() : ""))));
-      text = parts.join(String.fromCharCode(10)).slice(0, 1000000);
-      if (text.length > 100 && cache) context.waitUntil(cache.put(key, new Response(text, { headers: { "Cache-Control": "public, max-age=86400" } })));
-    }
-    const found = new Set(Array.from(text.matchAll(/^AS(\d{1,10})/gm), (m) => Number(m[1])));
-    if (found.size > 50) {
-      listedAsns = found;
-      listedAt = Date.now();
-    }
-  } catch {}
-  return listedAsns || new Set();
+async function loadListedAsns() {
+  const lists = await Promise.all(ASN_LISTS.map((url) => fetch(url, { signal: AbortSignal.timeout(4000) }).then((response) => (response.ok ? response.text() : ""))));
+  const found = Array.from(lists.join("\n").slice(0, 1000000).matchAll(/^AS(\d{1,10})/gm), (match) => Number(match[1]));
+  if (found.length <= 50) throw new Error("The network lists are incomplete");
+  return found;
 }
 
 function extraAsns(env) {
@@ -68,7 +33,7 @@ export async function hostedNetwork(request, env, context) {
   const asn = Number(cf.asn);
   if (HOSTING_ASNS.has(asn) || extraAsns(env).has(asn)) return true;
   if (typeof cf.asOrganization === "string" && HOSTING_ORG.test(cf.asOrganization)) return true;
-  return (await loadListedAsns(context)).has(asn);
+  return (await cached(context, "asn-blocklist", loadListedAsns, ASN_LIST_SECONDS).catch(() => [])).includes(asn);
 }
 
 export async function hmac(secret, purpose, value) {
@@ -82,7 +47,7 @@ export async function hmac(secret, purpose, value) {
 }
 
 export async function voterOf(request, env, purpose = "voter") {
-  const network = networkOf(request.headers.get("CF-Connecting-IP"));
+  const network = networkOf(request);
   return network ? hmac(env.VOTE_RATE_SECRET, purpose, network) : null;
 }
 

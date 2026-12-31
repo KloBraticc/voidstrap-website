@@ -1,76 +1,57 @@
-import { getFeatured } from "./featured.js";
+import { getFeatured } from "../_lib/featured.js";
 
-const MAX_BYTES = 64 * 1024 * 1024;
+const MAX_BYTES = 40 * 1024 * 1024;
+const HEADERS = {
+  "Content-Type": "video/webm",
+  "Accept-Ranges": "bytes",
+  "Cache-Control": "public, max-age=86400, immutable"
+};
 
-const fail = (status, extra = {}) => new Response(null, { status, headers: { "cache-control": "no-store", ...extra } });
-
-const baseHeaders = () => ({
-  "content-type": "video/webm",
-  "accept-ranges": "bytes",
-  "cache-control": "public, max-age=900",
-  "x-content-type-options": "nosniff",
-  "cross-origin-resource-policy": "same-origin"
-});
+const fail = (status, headers = {}) => new Response(null, { status, headers: { "Cache-Control": "no-store", ...headers } });
 
 function parseRange(header, size) {
   const match = /^bytes=(\d*)-(\d*)$/.exec(header.trim());
   if (!match || (!match[1] && !match[2])) return null;
-  let start;
-  let end;
-  if (!match[1]) {
-    start = Math.max(0, size - Number(match[2]));
-    end = size - 1;
-  } else {
-    start = Number(match[1]);
-    end = match[2] ? Math.min(Number(match[2]), size - 1) : size - 1;
-  }
+  const start = match[1] ? Number(match[1]) : Math.max(0, size - Number(match[2]));
+  const end = match[1] && match[2] ? Math.min(Number(match[2]), size - 1) : size - 1;
   return start <= end && start < size ? { start, end } : null;
 }
 
 function serve(bytes, range) {
   const size = bytes.byteLength;
-  if (!range) return new Response(bytes, { status: 200, headers: { ...baseHeaders(), "content-length": String(size) } });
+  if (!range) return new Response(bytes, { headers: { ...HEADERS, "Content-Length": String(size) } });
   const part = parseRange(range, size);
-  if (!part) return fail(416, { "content-range": `bytes */${size}` });
-  return new Response(bytes.slice(part.start, part.end + 1), {
+  if (!part) return fail(416, { "Content-Range": `bytes */${size}` });
+  const slice = bytes.subarray(part.start, part.end + 1);
+  return new Response(slice, {
     status: 206,
-    headers: { ...baseHeaders(), "content-length": String(part.end - part.start + 1), "content-range": `bytes ${part.start}-${part.end}/${size}` }
+    headers: { ...HEADERS, "Content-Length": String(slice.byteLength), "Content-Range": `bytes ${part.start}-${part.end}/${size}` }
   });
 }
 
+async function download(url) {
+  const response = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(20000) });
+  if (response.status !== 200 || Number(response.headers.get("Content-Length")) > MAX_BYTES) throw new Error("The trailer cannot be used");
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  if (!bytes.byteLength || bytes.byteLength > MAX_BYTES) throw new Error("The trailer has an unusable size");
+  return bytes;
+}
+
 export async function onRequestGet(context) {
-  const id = new URL(context.request.url).searchParams.get("id");
-  if (!id || !/^\d{1,20}$/.test(id)) return fail(400);
-  const range = context.request.headers.get("range");
-  const cache = typeof caches !== "undefined" ? caches.default : null;
-  const keyUrl = `https://voidstrapp.pages.dev/cache/video/${id}.webm`;
-
-  if (cache) {
-    const hit = await cache.match(new Request(keyUrl, { headers: range ? { range } : {} }));
-    if (hit) return hit;
-  }
-
-  let source;
+  const id = new URL(context.request.url).searchParams.get("id") || "";
+  if (!/^\d{1,20}$/.test(id)) return fail(400);
+  const range = context.request.headers.get("Range");
+  const store = await caches.open("voidstrap");
+  const key = `https://voidstrapp.pages.dev/cache/video/${id}.webm`;
+  const saved = await store.match(new Request(key, { headers: range ? { Range: range } : {} }));
+  if (saved) return saved;
   try {
-    const res = await getFeatured(context);
-    if (!res.ok) return fail(404);
-    const featured = await res.json();
+    const featured = await getFeatured(context);
     if (featured.videoId !== id) return fail(404);
-    source = featured.video;
+    const bytes = await download(featured.video);
+    context.waitUntil(store.put(key, serve(bytes)));
+    return serve(bytes, range);
   } catch {
     return fail(502);
   }
-  if (!source) return fail(404);
-
-  const upstream = await fetch(source, { redirect: "manual", signal: AbortSignal.timeout(20000) }).catch(() => null);
-  if (!upstream || upstream.status !== 200 || !upstream.body) return fail(502);
-  const declared = Number(upstream.headers.get("content-length")) || 0;
-  if (declared > MAX_BYTES) return fail(502);
-  const bytes = await upstream.arrayBuffer().catch(() => null);
-  if (!bytes || bytes.byteLength === 0 || bytes.byteLength > MAX_BYTES) return fail(502);
-
-  if (cache && context.waitUntil) {
-    context.waitUntil(cache.put(new Request(keyUrl), new Response(bytes, { headers: { ...baseHeaders(), "content-length": String(bytes.byteLength) } })));
-  }
-  return serve(bytes, range);
 }
