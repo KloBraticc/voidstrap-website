@@ -55,7 +55,10 @@ const release = releases.find(({ url }) => post.links.some((link) => link.url ==
 <style is:global>
   [data-part="cover"] { position: relative; isolation: isolate; display: grid; align-items: center; min-height: clamp(260px, 25vw, 520px); padding: 2rem 1.5rem; overflow: hidden; text-shadow: 0 2px 14px rgb(0 0 0 / .8); user-select: none; -webkit-user-select: none; }
   [data-part="cover"]::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(11 11 13 / .45), rgb(11 11 13 / .6) 55%, var(--bg)); }
-  [data-part="cover"] .scene { inset: -12px; background-size: cover; filter: blur(5px); }
+  [data-part="cover"] .scene:has(img) { inset: -12px; filter: blur(5px); }
+  [data-part="cover"] .none { background-position: right max(1.5rem, 50vw - 35rem) center; background-size: auto 80%; }
+  [data-part="cover"]:has(.none)::before { background: linear-gradient(180deg, transparent 70%, var(--bg)); }
+  [data-part="cover"] .none + div h1 { max-width: 15em; }
   [data-part="cover"] > div:last-child { width: min(1184px, 100%); margin: 0 auto; }
   [data-part="cover"] h1 { margin: .2rem 0 .5rem; font-size: clamp(2rem, 4.4vw, 3.2rem); font-weight: 800; line-height: 1.05; text-transform: uppercase; }
   [data-part="cover"] .kind { font-size: 1.1rem; }
@@ -79,8 +82,14 @@ const release = releases.find(({ url }) => post.links.some((link) => link.url ==
   .more > h2 a { color: var(--accent); font: 600 .95rem var(--sans); text-decoration: none; text-transform: none; }
   .more > h2 a:hover { text-decoration: underline; }
   @media (max-width: 860px) {
+    [data-part="cover"] .none { background-position: right 1rem bottom 1rem; background-size: auto 48%; }
     .story { grid-template-columns: minmax(0, 1fr); }
     .story > .release + .more { grid-column: 1; }
     [data-part="facts"] { order: -1; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); font-size: .92rem; white-space: nowrap; }
+  }
+  @media (max-width: 640px) {
+    [data-part="cover"]:has(.none) { padding-bottom: 5.5rem; }
+    [data-part="cover"] .none { background-position: right 1.2rem bottom 1.2rem; background-size: auto 6.5rem; }
+    [data-part="cover"]:has(.none)::before { background: linear-gradient(180deg, transparent 80%, var(--bg)); }
   }
 </style>

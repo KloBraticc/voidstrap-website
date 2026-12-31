@@ -57,7 +57,7 @@ A new file in `src/pages` is a new page. Put pictures in `src/assets` so the bui
 
 ## News
 
-`/news` lists `feed.json` from VoidstrapNews-, the same feed as the app, and `/news/<id>` shows one post. New posts show up within a few minutes without a deploy. Pictures must be hosted on `raw.githubusercontent.com`. The build makes small copies of them, and newer pictures load in full size until the next deploy. A post without a picture gets a part of the artwork in `src/assets/art`.
+`/news` lists `feed.json` from VoidstrapNews-, the same feed as the app, and `/news/<id>` shows one post. New posts show up within a few minutes without a deploy. Pictures must be hosted on `raw.githubusercontent.com`. The build makes small copies of them, and newer pictures load in full size until the next deploy. A post without a picture shows `src/assets/no-picture.svg`.
 
 A post that links to a Voidstrap release also shows what changed in it, from the next deploy on.
 

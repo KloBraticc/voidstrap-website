@@ -7,7 +7,6 @@ const HOSTED = "https://raw.githubusercontent.com/";
 const AUTHOR = "KloBratic";
 const POST_ID = /^[a-z0-9][a-z0-9-]{0,99}$/;
 const MAX_POSTS = 500;
-const SCENES = 10;
 const DAY_MS = 86400000;
 const UNITS = [["year", 365], ["month", 30], ["day", 1]];
 
@@ -42,16 +41,16 @@ function age(date) {
   return relative.format(-Math.floor(days / length), unit);
 }
 
-function scene(post, posts, pictures, eager) {
+function scene(post, pictures, eager) {
   const ready = pictures[post.image];
-  if (!ready && !post.image.startsWith(HOSTED)) return html`<div class="scene scene-${(posts.length - posts.indexOf(post)) % SCENES}"></div>`;
+  if (!ready && !post.image.startsWith(HOSTED)) return html`<div class="scene none"></div>`;
   const size = ready && html` width="${ready.width}" height="${ready.height}"`;
   return html`<div class="scene"><img src="${ready?.src || post.image}" alt=""${size} ${eager ? html`fetchpriority="high"` : html`loading="lazy"`} decoding="async" draggable="false"></div>`;
 }
 
-const renderCard = (post, posts, pictures, { eager, hidden } = {}) => html`
+const renderCard = (post, pictures, { eager, hidden } = {}) => html`
 <a class="post" id="${post.id}" href="/news/${post.id}" data-kind="${kindOf(post)}"${hidden && html` hidden`}>
-  ${scene(post, posts, pictures, eager)}
+  ${scene(post, pictures, eager)}
   <span class="kind">${kindOf(post)}</span>
   <h2>${post.title}</h2>
   ${post.date && html`<time datetime="${post.date}">${age(post.date)}</time>`}
@@ -60,14 +59,14 @@ const renderCard = (post, posts, pictures, { eager, hidden } = {}) => html`
 </a>`;
 
 export const renderNews = (posts, pictures, size) => (posts.length
-  ? html`${posts.map((post, index) => renderCard(post, posts, pictures, { eager: index === 0, hidden: index >= size }))}`
+  ? html`${posts.map((post, index) => renderCard(post, pictures, { eager: index === 0, hidden: index >= size }))}`
   : html`<p class="note">The news could not be loaded right now. <a href="https://github.com/KloBraticc/VoidstrapNews-" rel="noopener noreferrer">Read it on GitHub</a>.</p>`);
 
 export function renderPost(post, posts, pictures) {
   const address = encodeURIComponent(`${SITE}/news/${post.id}`);
   return {
     cover: html`
-${scene(post, posts, pictures, true)}
+${scene(post, pictures, true)}
 <div data-open-each>
   <p class="kind">${kindOf(post)}</p>
   <h1>${post.title}</h1>
@@ -86,6 +85,6 @@ ${post.date && html`<p>${icon("clock")}<time datetime="${post.date}">${dates.for
   <a href="https://www.facebook.com/sharer/sharer.php?u=${address}" rel="noopener noreferrer" aria-label="Share on Facebook">${icon("facebook")}</a>
   <button type="button" id="copy" aria-label="Copy the link">${icon("link")}</button>
 </p>`,
-    more: html`${posts.filter((item) => item !== post).slice(0, 3).map((item) => renderCard(item, posts, pictures))}`
+    more: html`${posts.filter((item) => item !== post).slice(0, 3).map((item) => renderCard(item, pictures))}`
   };
 }
