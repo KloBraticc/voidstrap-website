@@ -1,0 +1,144 @@
+<div id="turnstile"></div>
+<p id="vote-status" role="alert" hidden></p>
+
+<script>
+  const API = "/api/mod-votes";
+  const SAVED = "voidstrap-mod-vote-cache";
+  const KEEP_MS = 7 * 86400000;
+  const widgets = new Map(Array.from(document.querySelectorAll("[data-vote]"), (widget) => [widget.dataset.vote, widget]));
+  const status = document.getElementById("vote-status");
+  let state = { totals: {}, votes: {} };
+  let siteKey = null;
+  let turnstile = null;
+
+  function draw(id) {
+    const widget = widgets.get(id);
+    const total = state.totals[id];
+    for (const button of widget.children) {
+      const like = button.value === "1";
+      button.disabled = !siteKey || widget.dataset.busy === "true";
+      button.setAttribute("aria-pressed", String(state.votes[id] === Number(button.value)));
+      button.lastElementChild.textContent = total || siteKey ? (like ? total?.likes : total?.dislikes) ?? 0 : "";
+    }
+  }
+
+  const drawAll = () => widgets.forEach((_, id) => draw(id));
+
+  function save() {
+    try {
+      localStorage.setItem(SAVED, JSON.stringify({ ...state, at: Date.now() }));
+    } catch {}
+  }
+
+  function restore() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SAVED));
+      if (saved && Date.now() - saved.at < KEEP_MS) state = { totals: saved.totals || {}, votes: saved.votes || {} };
+    } catch {}
+  }
+
+  function say(message) {
+    status.textContent = message;
+    status.hidden = !message;
+  }
+
+  async function load() {
+    const response = await fetch(API, { signal: AbortSignal.timeout(8000) });
+    if (!response.ok) throw new Error(String(response.status));
+    const data = await response.json();
+    state = { totals: Object.fromEntries(data.totals.map((item) => [item.mod_id, item])), votes: data.votes };
+    siteKey = data.siteKey;
+    save();
+    drawAll();
+  }
+
+  function loadTurnstile() {
+    return turnstile ??= new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      script.onload = () => resolve(window.turnstile);
+      script.onerror = () => {
+        turnstile = null;
+        reject(new Error("Turnstile did not load"));
+      };
+      document.head.append(script);
+    });
+  }
+
+  async function verify() {
+    const service = await loadTurnstile();
+    let widget;
+    try {
+      return await new Promise((resolve, reject) => {
+        const timer = setTimeout(reject, 60000, new Error("Verification timed out"));
+        const stop = () => {
+          clearTimeout(timer);
+          reject(new Error("Verification failed"));
+        };
+        widget = service.render("#turnstile", {
+          sitekey: siteKey,
+          action: "vote",
+          appearance: "interaction-only",
+          theme: "dark",
+          callback: (token) => {
+            clearTimeout(timer);
+            resolve(token);
+          },
+          "error-callback": stop,
+          "expired-callback": stop
+        });
+      });
+    } finally {
+      if (widget) service.remove(widget);
+    }
+  }
+
+  async function vote(id, value) {
+    let token;
+    try {
+      token = await verify();
+    } catch {
+      return "Could not verify that you are human. Please try again.";
+    }
+    const response = await fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ modId: id, vote: value, token }),
+      signal: AbortSignal.timeout(10000)
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) return result.error || "Could not save your vote. Please try again later.";
+    state.totals[id] = { mod_id: id, likes: result.likes, dislikes: result.dislikes };
+    if (result.vote) state.votes[id] = result.vote;
+    else delete state.votes[id];
+    save();
+    return "";
+  }
+
+  async function press(button) {
+    const widget = button.parentElement;
+    const id = widget.dataset.vote;
+    const value = Number(button.value);
+    widget.dataset.busy = "true";
+    say("");
+    draw(id);
+    say(await vote(id, state.votes[id] === value ? 0 : value).catch(() => "Could not save your vote. Please try again later."));
+    widget.dataset.busy = "false";
+    draw(id);
+  }
+
+  if (widgets.size) {
+    restore();
+    drawAll();
+    load().catch(() => {});
+    document.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-vote] button");
+      if (button) press(button);
+    });
+  }
+</script>
+
+<style>
+  div, p { position: fixed; right: 1rem; bottom: 1rem; z-index: 50; }
+  p { max-width: min(26rem, 100vw - 2rem); padding: .7rem 1rem; border: 1px solid #5a2a2a; border-radius: 8px; background: #221314; color: #ffb5b5; font-size: .85rem; }
+</style>

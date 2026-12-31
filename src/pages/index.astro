@@ -1,0 +1,96 @@
+---
+import { Picture } from "astro:assets";
+import banner from "../assets/banner.webp";
+import Android from "../assets/platforms/android.svg";
+import Apple from "../assets/platforms/apple.svg";
+import Linux from "../assets/platforms/linux.svg";
+import Windows from "../assets/platforms/windows.svg";
+import Backdrop from "../components/Backdrop.astro";
+import FeaturedGame from "../components/FeaturedGame.astro";
+import Icon from "../components/Icon.astro";
+import InstallDialog from "../components/InstallDialog.astro";
+import ModsShowcase from "../components/ModsShowcase.astro";
+import { links, site } from "../data/site.js";
+import Base from "../layouts/Base.astro";
+
+const about = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebSite", "@id": `${site.url}/#website`, url: `${site.url}/`, name: site.name, inLanguage: "en" },
+    {
+      "@type": "SoftwareApplication",
+      "@id": `${site.url}/#software`,
+      name: site.name,
+      url: `${site.url}/`,
+      description: site.description,
+      applicationCategory: "GameApplication",
+      operatingSystem: "Windows 10, Windows 11, macOS, Linux, Android",
+      downloadUrl: links.releases,
+      isAccessibleForFree: true,
+      license: "https://opensource.org/license/mit",
+      codeRepository: links.github,
+      screenshot: `${site.url}/assets/img/shots/home.webp`,
+      sameAs: [links.github, `${links.wiki}/`],
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }
+    }
+  ]
+};
+---
+<Base>
+  <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(about)} />
+  <main id="top">
+    <section class="hero">
+      <Backdrop />
+      <h1 class="hidden">Voidstrap</h1>
+      <p class="tag">Another day of a Corestrap (formerly Bloxstrap) fork, <em>just with way more control.</em></p>
+      <div class="row">
+        <a class="btn accent" href={links.releases} rel="noopener noreferrer"><Icon name="download" />Download</a>
+        <button type="button" class="btn" id="install-open"><Icon name="terminal" />Install command</button>
+      </div>
+      <div class="row chips">
+        <a class="btn chip" href={links.github} rel="noopener noreferrer"><Icon name="github" />GitHub</a>
+        <a class="btn chip" href={links.contributors} rel="noopener noreferrer"><Icon name="contributors" />Contributors</a>
+      </div>
+      <ul class="platforms" aria-label="Available for">
+        <li><Windows width="14" height="14" role="img" aria-label="Windows" /></li>
+        <li><Apple width="14" height="14" role="img" aria-label="macOS" /></li>
+        <li><Linux width="14" height="14" role="img" aria-label="Linux" /></li>
+        <li><Android width="14" height="14" role="img" aria-label="Android" /></li>
+      </ul>
+    </section>
+    <section class="block" id="features"><FeaturedGame /></section>
+    <section class="block" id="mods"><ModsShowcase /></section>
+    <section class="block">
+      <div class="banner">
+        <Picture src={banner} width={1184} height={666} formats={["avif"]} fallbackFormat="webp" widths={[640, 1184]} sizes="(max-width: 860px) 640px, 1184px" quality={50} alt="" loading="lazy" decoding="async" draggable="false" />
+        <img class="logo" src="/assets/img/brand/voidstrap-256.webp" alt="" width="96" height="96" loading="lazy" draggable="false" />
+        <p><b>Total FastFlag control</b>, a growing <b>mods library</b> and custom <b>themes</b> on Windows, macOS, Linux and Android. <b>Completely free.</b></p>
+        <a class="get" href={links.releases} rel="noopener noreferrer"><Icon name="save" />Download</a>
+      </div>
+    </section>
+  </main>
+  <InstallDialog />
+</Base>
+
+<style>
+  .hero { --shade: linear-gradient(180deg, rgb(11 11 13 / .35), rgb(11 11 13 / .55) 55%, var(--bg)), radial-gradient(ellipse at center, rgb(11 11 13 / 0) 30%, rgb(11 11 13 / .75)); position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: clamp(540px, 100svh - 64px, 1020px); padding: 3rem 1.5rem; text-align: center; user-select: none; -webkit-user-select: none; }
+  .tag { margin: .5rem 0 1.6rem; color: rgb(255 255 255 / .88); font-size: 1.15rem; font-weight: 300; letter-spacing: .01em; }
+  em { color: #d6d6da; font: italic 400 1.12em var(--serif); }
+  .row { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
+  .chips { margin-top: 1.2rem; }
+  .platforms { display: flex; gap: 1.1rem; margin-top: 1.8rem; opacity: .6; }
+  .platforms svg { display: block; }
+  .block { padding: 4rem 1.5rem 2rem; }
+  .banner { position: relative; isolation: isolate; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 2.2rem; max-width: 1184px; margin: 0 auto; padding: 2.2rem 3rem; overflow: hidden; border: 1px solid var(--edge); border-radius: 16px; background: var(--panel); user-select: none; -webkit-user-select: none; }
+  .banner picture { position: absolute; inset: 0; z-index: -1; }
+  .banner picture :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .banner picture::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(14 14 17 / .92), rgb(14 14 17 / .6) 60%, rgb(14 14 17 / .35)); }
+  .banner p { max-width: 60ch; color: rgb(255 255 255 / .85); font-size: 1.15rem; line-height: 1.45; }
+  .banner b { color: #fff; font-weight: 600; }
+  .get { display: inline-flex; align-items: center; gap: .6rem; padding: 1rem 2.4rem; border: 2px solid rgb(255 255 255 / .7); border-radius: 999px; background: rgb(50 44 44 / .72); color: #fff; font: 800 1.5rem var(--display); font-stretch: 88%; letter-spacing: .03em; text-decoration: none; text-transform: uppercase; }
+  .get:hover, .get:active { background: rgb(80 72 72 / .8); }
+  .get :global(.icon) { width: 22px; height: 22px; }
+  @media (max-width: 860px) {
+    .banner { grid-template-columns: 1fr; justify-items: center; gap: 1.4rem; padding: 2rem 1.5rem; text-align: center; }
+  }
+</style>

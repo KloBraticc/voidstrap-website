@@ -1,0 +1,7 @@
+---
+import { icons } from "../data/icons.js";
+const { names } = Astro.props;
+---
+<svg width="0" height="0" class="hidden" aria-hidden="true">
+  {names.map((name) => <symbol id={`icon-${name}`} viewBox={icons[name].box} set:html={icons[name].body} />)}
+</svg>

@@ -1,0 +1,133 @@
+---
+import Icon from "./Icon.astro";
+import { links } from "../data/site.js";
+---
+<div class="download" id="download">
+  <a class="btn accent" href={links.releases} rel="noopener noreferrer"><Icon name="download" />Download<Icon name="chevron" /></a>
+  <div class="drop">
+    <div class="panel">
+      <p role="status">Loading builds...</p>
+      <ul></ul>
+      <a class="all" href={links.releases} rel="noopener noreferrer">All downloads on GitHub</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SOURCE = "https://api.github.com/repos/KloBraticc/Voidstrap/releases/latest";
+  const SAVED = "voidstrap-release";
+  const KEEP_MS = 10 * 60000;
+  const KINDS = [
+    [/\.exe$/, "Windows"],
+    [/\.msi$/, "Windows (.msi)"],
+    [/(osx|macos).*\.dmg$/, "macOS"],
+    [/(osx|macos).*\.tar\.gz$/, "macOS (.tar.gz)"],
+    [/\.appimage$/, "Linux AppImage"],
+    [/\.deb$/, "Linux .deb"],
+    [/\.rpm$/, "Linux .rpm"],
+    [/\.flatpak$/, "Linux Flatpak"],
+    [/\.pkg\.tar\.zst$/, "Arch Linux"],
+    [/linux-musl.*\.tar\.gz$/, "Linux musl"],
+    [/linux.*\.tar\.gz$/, "Linux portable"],
+    [/freebsd.*\.tar\.gz$/, "FreeBSD"],
+    [/direct.*\.apk$/, "Android direct (.apk)"],
+    [/play.*\.apk$/, "Android Play (.apk)"],
+    [/\.apk$/, "Android (.apk)"],
+    [/aur.*\.tar\.gz$/, "AUR metadata"]
+  ];
+  const root = document.getElementById("download");
+  const status = root.querySelector("p");
+  const list = root.querySelector("ul");
+  let started = false;
+
+  function describe({ name, browser_download_url: url }) {
+    const lower = name.toLowerCase();
+    const rank = KINDS.findIndex(([pattern]) => pattern.test(lower));
+    const mac = /osx|macos/.test(lower);
+    const arm = /aarch64|arm64/.test(lower);
+    const intel = /x86_64|amd64|x64/.test(lower);
+    const chip = arm ? (mac ? "Apple silicon" : "ARM64") : intel ? (mac ? "Intel" : "x64") : "";
+    return { name, url, rank: rank * 2 + (arm === mac ? 0 : 1), label: rank < 0 ? "" : KINDS[rank][1] + (chip && `, ${chip}`) };
+  }
+
+  function restore() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SAVED));
+      return Date.now() - saved?.at < KEEP_MS ? saved : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function save(release) {
+    try {
+      localStorage.setItem(SAVED, JSON.stringify(release));
+    } catch {}
+  }
+
+  async function load() {
+    const saved = restore();
+    if (saved) return saved;
+    const response = await fetch(SOURCE, { headers: { Accept: "application/vnd.github+json" } });
+    if (!response.ok) throw new Error(String(response.status));
+    const release = await response.json();
+    const items = release.assets.map(describe).filter((item) => item.label).sort((a, b) => a.rank - b.rank);
+    const fresh = { at: Date.now(), tag: release.tag_name, page: release.html_url, items };
+    save(fresh);
+    return fresh;
+  }
+
+  async function show() {
+    if (started) return;
+    started = true;
+    try {
+      const { tag, page, items } = await load();
+      list.replaceChildren(...items.map(({ name, url, label }) => {
+        const link = Object.assign(document.createElement("a"), { href: url, title: name, textContent: label, rel: "noopener noreferrer" });
+        const row = document.createElement("li");
+        row.append(link);
+        return row;
+      }));
+      const all = root.querySelector(".all");
+      all.href = page;
+      all.textContent = `${tag} on GitHub`;
+      status.hidden = true;
+    } catch {
+      started = false;
+      status.textContent = "Could not load the builds.";
+    }
+  }
+
+  root.addEventListener("pointerenter", show);
+  root.addEventListener("focusin", show);
+  root.querySelector(".btn").addEventListener("click", (event) => {
+    if (!matchMedia("(hover: none)").matches) return;
+    event.preventDefault();
+    root.classList.toggle("open");
+    show();
+  });
+  document.addEventListener("pointerdown", (event) => {
+    if (!root.contains(event.target)) root.classList.remove("open");
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    root.classList.remove("open");
+    if (root.contains(document.activeElement)) document.activeElement.blur();
+  });
+</script>
+
+<style>
+  .download { position: relative; }
+  .btn > :global(:last-child) { width: 16px; height: 16px; }
+  .drop { position: absolute; top: 100%; left: 50%; z-index: 30; display: none; padding-top: 8px; transform: translateX(-50%); }
+  .download.open .drop, .download:has(:focus-visible) .drop { display: block; }
+  @media (hover: hover) {
+    .download:hover .drop { display: block; }
+  }
+  .panel { min-width: 264px; max-width: calc(100vw - 24px); padding: .45rem; border: 1px solid rgb(255 255 255 / .12); border-radius: 10px; background: #141418; box-shadow: 0 22px 54px rgb(0 0 0 / .62); text-align: center; user-select: none; -webkit-user-select: none; }
+  ul { max-height: min(68dvh, 420px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  p { padding: .75rem 1rem; color: var(--muted); font-size: .86rem; }
+  ul :global(a), .all { display: block; padding: .5rem .9rem; border-radius: 6px; color: #e4e4ea; font-size: .9rem; font-weight: 500; line-height: 1.35; text-decoration: none; white-space: nowrap; }
+  ul :global(a:hover), ul :global(a:focus-visible), .all:hover, .all:focus-visible { background: rgb(255 255 255 / .08); color: #fff; }
+  .all { margin-top: .35rem; color: var(--muted); font: 500 .78rem/1.8 var(--mono); }
+</style>

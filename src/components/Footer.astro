@@ -1,0 +1,28 @@
+---
+import Icon from "./Icon.astro";
+import { footer, socials } from "../data/site.js";
+---
+<footer>
+  <div class="socials">
+    {socials.map(({ label, href, icon }) => <a href={href} rel="noopener noreferrer" aria-label={label}><Icon name={icon} /></a>)}
+  </div>
+  <div class="bar">
+    <span><img src="/assets/img/brand/voidstrap-256.webp" alt="" width="28" height="28" loading="lazy" draggable="false" />&copy; Voidstrap</span>
+    <nav aria-label="Footer">
+      {footer.map(({ label, href }) => <a href={href} rel={href.startsWith("http") ? "noopener noreferrer" : undefined}>{label}</a>)}
+    </nav>
+  </div>
+</footer>
+
+<style>
+  footer { padding: 2.6rem 1.5rem 2rem; user-select: none; -webkit-user-select: none; }
+  .socials { display: flex; justify-content: center; gap: 2.2rem; margin-bottom: 1.8rem; font-size: 19px; }
+  .bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1.2rem 2rem; max-width: 1184px; margin: 0 auto; }
+  span { display: inline-flex; align-items: center; gap: .7rem; }
+  nav { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem 1.6rem; }
+  a, span { color: #e8e8ea; text-decoration: none; }
+  a:hover, a:active { color: var(--accent); }
+  @media (max-width: 1100px) {
+    .bar { grid-template-columns: 1fr; justify-items: center; }
+  }
+</style>

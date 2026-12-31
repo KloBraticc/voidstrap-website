@@ -1,0 +1,69 @@
+---
+import { links, packages } from "../data/site.js";
+---
+<dialog id="install" closedby="any" aria-labelledby="install-title">
+  <header>
+    <h2 id="install-title">Install commands</h2>
+    <form method="dialog"><button aria-label="Close">Close</button></form>
+  </header>
+  <div class="systems">
+    {packages.map(({ system, items }) => (
+      <section class:list={{ wide: items.length > 1 }}>
+        <h3>{system}</h3>
+        <ul>
+          {items.map(({ label, command, note }) => (
+            <li>
+              <h4>{label}</h4>
+              <p>{note}</p>
+              <div class="command"><code>{command}</code><button type="button" class="copy" aria-label={`Copy ${label} command`}>Copy</button></div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+  <p class="more">On Android? <a href={links.android} rel="noopener noreferrer">See the Android setup guide</a>.</p>
+</dialog>
+
+<script>
+  const dialog = document.getElementById("install");
+  document.getElementById("install-open").addEventListener("click", () => dialog.showModal());
+  dialog.addEventListener("click", async (event) => {
+    const button = event.target.closest(".copy");
+    if (!button) return;
+    const command = button.previousElementSibling;
+    try {
+      await navigator.clipboard.writeText(command.textContent);
+      button.textContent = "Copied";
+    } catch {
+      getSelection().selectAllChildren(command);
+      button.textContent = "Selected";
+    }
+    setTimeout(() => { button.textContent = "Copy"; }, 2000);
+  });
+</script>
+
+<style>
+  dialog { width: min(1220px, 100% - 28px); max-height: calc(100dvh - 28px); padding: 1.6rem 1.8rem 1.2rem; border: 1px solid var(--edge); border-radius: 8px; background: var(--panel); color: var(--text); box-shadow: 0 24px 60px rgb(0 0 0 / .55); user-select: none; -webkit-user-select: none; }
+  dialog::backdrop { background: rgb(0 0 0 / .35); }
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+  h2, h3, h4 { margin: 0; font-family: var(--sans); font-weight: 600; font-size: 1.1rem; }
+  h3 { margin-bottom: 1rem; color: var(--accent); font-size: 1rem; font-weight: 500; }
+  form button { padding: .35rem .8rem; border: 1px solid var(--edge); border-radius: 6px; background: none; color: var(--soft); font-size: .85rem; }
+  form button:hover { background: rgb(255 255 255 / .08); color: #fff; }
+  .systems { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 1.5rem 2rem; }
+  section { min-width: 0; }
+  ul { display: grid; gap: 1.1rem; }
+  .wide ul { grid-template-columns: 1fr 1fr; gap: 1.1rem 1.6rem; }
+  li { min-width: 0; }
+  p { color: #a9a9b2; font-size: .95rem; line-height: 1.45; }
+  .command { display: flex; margin-top: .6rem; border: 1px solid var(--edge); border-radius: 6px; background: rgb(255 255 255 / .04); }
+  code { flex: 1; min-width: 0; padding: .65rem; overflow-x: auto; color: #e3d6ff; font: .75rem var(--mono); white-space: nowrap; user-select: text; -webkit-user-select: text; }
+  .copy { padding: .6rem; border: 0; border-left: 1px solid var(--edge); background: none; color: #fff; font-size: .8rem; font-weight: 600; }
+  .copy:hover, .copy:active { background: rgb(255 255 255 / .08); }
+  .more { margin-top: 1.5rem; color: #85858f; font-size: .78rem; }
+  .more a { color: var(--accent); }
+  @media (max-width: 900px) {
+    .systems, .wide ul { grid-template-columns: 1fr; }
+  }
+</style>

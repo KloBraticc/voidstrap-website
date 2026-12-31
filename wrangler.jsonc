@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "voidstrapp",
+  "pages_build_output_dir": "dist",
+  "compatibility_date": "2026-12-15",
+  "d1_databases": [
+    { "binding": "MOD_VOTES", "database_name": "voidstrap-mod-votes", "database_id": "ab8798e0-39bd-4087-bfef-3c270687dab6" }
+  ],
+  "env": {
+    "preview": {},
+    "production": {
+      "vars": { "TURNSTILE_SITE_KEY": "0x4AAAAAAF-iuGWqr8l91Epy" },
+      "d1_databases": [
+        { "binding": "MOD_VOTES", "database_name": "voidstrap-mod-votes", "database_id": "ab8798e0-39bd-4087-bfef-3c270687dab6" }
+      ]
+    }
+  }
+}

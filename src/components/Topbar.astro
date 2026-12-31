@@ -1,0 +1,68 @@
+---
+import DownloadMenu from "./DownloadMenu.astro";
+import { menu } from "../data/site.js";
+
+const art = import.meta.glob("../assets/menu/*.svg", { eager: true, import: "default", query: "?url" });
+---
+<header class="topbar">
+  <DownloadMenu />
+  <button type="button" class="btn toggle" popovertarget="menu"><span class="bars"><i></i><i></i><i></i></span>Menu</button>
+</header>
+<nav class="menu" id="menu" popover aria-label="Site">
+  {menu.map(({ title, items }) => (
+    <section>
+      <h2>{title}</h2>
+      <ul>
+        {items.map(({ label, href, note, art: number }) => (
+          <li>
+            <a href={href} rel={href.startsWith("http") ? "noopener noreferrer" : undefined}>
+              <img src={art[`../assets/menu/c${number}.svg`]} alt="" width="44" height="44" loading="lazy" draggable="false" />
+              <span><b>{label}</b><small>{note}</small></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+  <p>These icons are SVG images made with AI assistance. All credit for the original characters and artwork goes to their owners.</p>
+</nav>
+
+<script>
+  const menu = document.getElementById("menu");
+  menu.addEventListener("click", (event) => {
+    if (event.target.closest("a")) menu.hidePopover();
+  });
+</script>
+
+<style>
+  .topbar { position: relative; z-index: 20; display: flex; align-items: center; justify-content: center; gap: .6rem; height: 64px; padding: 0 1rem; background: #0a0a0c; border-bottom: 1px solid rgb(255 255 255 / .06); }
+  .toggle { gap: .6rem; min-width: 0; text-shadow: none; }
+  .bars { position: relative; width: 18px; height: 14px; }
+  .bars i { position: absolute; left: 0; width: 100%; height: 2px; border-radius: 2px; background: #fff; transition: transform .25s, opacity .2s; }
+  .bars i:nth-child(2) { top: 6px; }
+  .bars i:nth-child(3) { top: 12px; }
+  .topbar:not(:has(+ .menu:popover-open)) .bars i:nth-child(2) { transform: scaleX(.7); transform-origin: left; }
+  .topbar:not(:has(+ .menu:popover-open)) .bars i:nth-child(3) { transform: scaleX(.45); transform-origin: left; }
+  .topbar:not(:has(+ .menu:popover-open)) .toggle:hover .bars i { transform: none; }
+  .topbar:has(+ .menu:popover-open) .bars i:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  .topbar:has(+ .menu:popover-open) .bars i:nth-child(2) { opacity: 0; }
+  .topbar:has(+ .menu:popover-open) .bars i:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+  .menu { position: absolute; inset: 72px 0 auto; width: min(1220px, 100% - 28px); max-height: calc(100dvh - 88px); margin: 0 auto; padding: 1.6rem 1.8rem 1.2rem; overflow-y: auto; border: 1px solid var(--edge); border-radius: 8px; background: var(--panel); color: var(--text); box-shadow: 0 24px 60px rgb(0 0 0 / .55); user-select: none; -webkit-user-select: none; }
+  .menu:popover-open { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 1.5rem 2rem; }
+  .menu::backdrop { background: rgb(0 0 0 / .35); }
+  h2 { margin-bottom: 1rem; color: var(--accent); font: 500 1rem var(--sans); }
+  ul { display: grid; gap: 1.1rem; }
+  section:first-child ul { grid-template-columns: 1fr 1fr; gap: 1.1rem 1.6rem; }
+  a { display: flex; gap: 1rem; margin: -.35rem; padding: .35rem; border-radius: 6px; text-decoration: none; }
+  a:hover, a:active { background: rgb(255 255 255 / .05); }
+  img { flex: none; object-fit: contain; }
+  span { display: grid; gap: .25rem; }
+  .toggle .bars { display: block; }
+  b { color: #fff; font-size: 1.1rem; font-weight: 600; line-height: 1.3; }
+  small { color: #a9a9b2; font-size: .95rem; line-height: 1.45; }
+  p { grid-column: 1 / -1; color: #85858f; font-size: .78rem; }
+  @media (max-width: 900px) {
+    .menu:popover-open, section:first-child ul { grid-template-columns: 1fr; }
+  }
+</style>

@@ -1,0 +1,111 @@
+---
+import Base from "../layouts/Base.astro";
+---
+<Base title="Vote | Voidstrap" indexed={false} bars={false}>
+  <main class="vote">
+    <img id="picture" src="/assets/img/brand/voidstrap-256.webp" alt="" width="56" height="56" draggable="false" />
+    <p id="message" role="status">Loading your vote...</p>
+    <small id="note" hidden></small>
+    <button type="button" class="btn accent" id="confirm" hidden>Vote</button>
+    <div id="check"></div>
+  </main>
+</Base>
+
+<script>
+  const VOTE_ID = /^(?:[0-9]{1,20}\/([a-z0-9][a-z0-9._-]{0,99})|news\/[a-z0-9][a-z0-9-]{0,99})$/i;
+  const query = new URLSearchParams(location.search);
+  const vote = Number(query.get("v"));
+  const modId = query.get("mod") || "";
+  const mod = [-1, 0, 1].includes(vote) && VOTE_ID.exec(modId);
+  const universeId = /^[1-9]\d{0,15}$/.test(query.get("game") || "") ? Number(query.get("game")) : 0;
+  const part = (id) => document.getElementById(id);
+  const say = (message) => { part("message").textContent = message; };
+  const finish = (result) => location.replace(`/vote/done?${new URLSearchParams(result)}`);
+  const fail = (code) => finish({ error: String(code) });
+
+  function loadTurnstile() {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      script.onload = () => resolve(window.turnstile);
+      script.onerror = () => reject(new Error("Turnstile did not load"));
+      document.head.append(script);
+    });
+  }
+
+  function confirm(question, note) {
+    say(question);
+    part("note").textContent = note;
+    part("note").hidden = !note;
+    part("confirm").hidden = false;
+    return new Promise((resolve) => {
+      part("confirm").addEventListener("click", () => {
+        part("note").hidden = true;
+        part("confirm").hidden = true;
+        resolve();
+      }, { once: true });
+    });
+  }
+
+  async function verify(sitekey, action) {
+    const turnstile = await loadTurnstile();
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(reject, 120000, new Error("Verification timed out"));
+      const stop = () => {
+        clearTimeout(timer);
+        reject(new Error("Verification failed"));
+      };
+      turnstile.render("#check", {
+        sitekey,
+        action,
+        theme: "dark",
+        callback: (token) => {
+          clearTimeout(timer);
+          resolve(token);
+        },
+        "error-callback": stop,
+        "expired-callback": stop
+      });
+    });
+  }
+
+  async function run() {
+    if (!universeId && !mod) return say("This vote link is not valid.");
+    const api = universeId ? "/api/game-of-the-month" : "/api/mod-votes";
+    const response = await fetch(api + (universeId ? `?game=${universeId}` : ""), { cache: "no-store", signal: AbortSignal.timeout(8000) });
+    const { siteKey, locked, mine, picked } = response.ok ? await response.json() : {};
+    if (!siteKey) return say("Voting is turned off right now. You can close this window.");
+    if (locked) return fail(423);
+    if (mine) return fail(409);
+    if (!window.chrome?.webview) {
+      if (universeId) {
+        if (!picked) return fail(404);
+        if (picked.icon) part("picture").src = picked.icon;
+        await confirm(`Vote for ${picked.name}`, "You get one vote a month and it cannot be changed.");
+      } else {
+        const name = mod[1] || "this news post";
+        await confirm(vote === 1 ? `Like ${name}?` : vote === -1 ? `Dislike ${name}?` : `Remove your vote on ${name}?`, "");
+      }
+    }
+    say("Confirming your vote...");
+    const token = await verify(siteKey, universeId ? "gotm" : "vote");
+    const saved = await fetch(api, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(universeId ? { universeId, token } : { modId, vote, token }),
+      signal: AbortSignal.timeout(10000)
+    });
+    if (!saved.ok) return fail(saved.status);
+    const result = await saved.json();
+    finish(universeId ? { game: result.universeId, votes: result.votes } : { likes: result.likes, dislikes: result.dislikes, vote: result.vote });
+  }
+
+  run().catch(() => fail(403));
+</script>
+
+<style is:global>
+  .vote { display: grid; place-content: center; justify-items: center; gap: .9rem; min-height: 100svh; padding: 1.5rem; text-align: center; user-select: none; -webkit-user-select: none; }
+  .vote img { border-radius: 12px; }
+  .vote p { max-width: 26rem; font-weight: 600; overflow-wrap: anywhere; }
+  .vote small { color: var(--muted); }
+</style>

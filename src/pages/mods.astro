@@ -1,0 +1,236 @@
+---
+import { loadLibrary, renderLibrary } from "../../functions/_lib/library.js";
+import Backdrop from "../components/Backdrop.astro";
+import Sprite from "../components/Sprite.astro";
+import Votes from "../components/Votes.astro";
+import Base from "../layouts/Base.astro";
+
+const library = await loadLibrary().catch(() => ({ commit: "main", mods: [] }));
+---
+<Base title="Mods library | Voidstrap" description="Browse community mods for Voidstrap: widgets, pages, cursors and small automations, checked before they are published.">
+  <div class="scene"><Backdrop /></div>
+  <main id="library" set:html={String(renderLibrary(library))} />
+  <Sprite names={["mod", "powerful", "verified", "trusted", "warning", "star", "tag", "like", "dislike", "save", "back"]} />
+  <Votes />
+</Base>
+
+<script>
+  const form = document.getElementById("filters");
+
+  function filterLibrary() {
+    const list = form.querySelector(".list");
+    const rows = [...list.children];
+    const sorted = {
+      featured: rows,
+      updated: rows.toSorted((a, b) => b.dataset.updated - a.dataset.updated),
+      name: rows.toSorted((a, b) => a.dataset.name.localeCompare(b.dataset.name))
+    };
+    const update = () => {
+      const { query, trust, connection } = Object.fromEntries(new FormData(form));
+      const words = query.trim().toLowerCase();
+      let shown = 0;
+      for (const row of rows) {
+        row.hidden = !(row.dataset.search.includes(words) && (!trust || row.dataset.trust === trust) && (!connection || row.dataset.connection === connection));
+        if (!row.hidden) shown++;
+      }
+      document.getElementById("empty").hidden = shown > 0;
+    };
+    form.addEventListener("submit", (event) => event.preventDefault());
+    form.addEventListener("input", (event) => {
+      if (event.target.name === "sort") list.append(...sorted[event.target.value]);
+      update();
+    });
+    update();
+  }
+
+  const mod = document.getElementById("mod");
+  const REPOSITORY = "KloBraticc/voidstrap-mods-library";
+
+  const element = (tag, properties = {}, ...children) => {
+    const node = Object.assign(document.createElement(tag), properties);
+    node.append(...children);
+    return node;
+  };
+  const day = (value) => new Date(value).toLocaleDateString("en", { year: "numeric", month: "short", day: "numeric" });
+  const clean = (message) => message.replace(/^Co-authored-by:.*$/gim, "").replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[email removed]").trim();
+  const note = (panel, message) => panel.replaceChildren(element("p", { className: "note", textContent: message }));
+
+  async function getJson(url) {
+    const response = await fetch(url);
+    if (response.status === 404) return null;
+    if (!response.ok) throw new Error(String(response.status));
+    return response.json();
+  }
+
+  async function loadChanges() {
+    const panel = document.getElementById("changelog");
+    try {
+      const query = new URLSearchParams({ path: `mods/${mod.dataset.name}`, sha: mod.dataset.commit, per_page: "30" });
+      const changes = await getJson(`https://api.github.com/repos/${REPOSITORY}/commits?${query}`) || [];
+      if (!changes.length) note(panel, "No changes are available yet.");
+      else panel.replaceChildren(element("ol", {}, ...changes.map(({ commit, html_url: url }) => {
+        const [title, ...rest] = clean(commit.message).split("\n");
+        const text = rest.join("\n").trim();
+        const heading = element("div", {}, element("a", { href: url, rel: "noopener noreferrer", textContent: title }), element("time", { dateTime: commit.author.date, textContent: day(commit.author.date) }));
+        return element("li", {}, heading, ...(text ? [element("p", { textContent: text })] : []));
+      })));
+      return changes;
+    } catch {
+      note(panel, "The changelog could not be loaded. Please try again later.");
+      return null;
+    }
+  }
+
+  async function loadVersions(changes) {
+    const panel = document.getElementById("versions");
+    try {
+      if (!changes) throw new Error("The changelog did not load");
+      const manifests = await Promise.all(changes.map(async ({ sha, commit }) => {
+        const manifest = await getJson(`https://raw.githubusercontent.com/${REPOSITORY}/${sha}/mods/${encodeURIComponent(mod.dataset.name)}/.voidstrap-mod/plugin.json`);
+        return { sha, date: commit.author.date, version: manifest?.version };
+      }));
+      const versions = [...new Map(manifests.filter((item) => item.version).map((item) => [item.version, item])).values()];
+      if (!versions.length) return note(panel, "No version history is available yet.");
+      panel.replaceChildren(element("ul", {}, ...versions.map(({ version, date, sha }) => {
+        const current = version === mod.dataset.version;
+        const link = element("a", {
+          className: `btn small${current ? " accent" : ""}`,
+          href: current ? `voidstrap://mods/install/${mod.dataset.id}` : `https://github.com/${REPOSITORY}/tree/${sha}/mods/${encodeURIComponent(mod.dataset.name)}`,
+          rel: "noopener noreferrer",
+          textContent: current ? "Install" : "View source"
+        });
+        return element("li", {}, element("strong", { textContent: version }), element("time", { dateTime: date, textContent: day(date) }), link);
+      })));
+    } catch {
+      note(panel, "The version history could not be loaded. Please try again later.");
+    }
+  }
+
+  function showMod() {
+    const tabs = [...mod.querySelectorAll('[role="tab"]')];
+    const changes = loadChanges();
+    let versions = null;
+    const select = (tab) => {
+      for (const item of tabs) {
+        const active = item === tab;
+        item.setAttribute("aria-selected", String(active));
+        item.tabIndex = active ? 0 : -1;
+        document.getElementById(item.getAttribute("aria-controls")).hidden = !active;
+      }
+      if (tab.id === "versions-tab") versions ??= changes.then(loadVersions);
+    };
+    mod.querySelector(".tabs").addEventListener("click", (event) => {
+      const tab = event.target.closest('[role="tab"]');
+      if (tab) select(tab);
+    });
+    mod.querySelector(".tabs").addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      const next = tabs[1 - tabs.indexOf(event.target)];
+      next.focus();
+      select(next);
+    });
+  }
+
+  if (form) filterLibrary();
+  if (mod) showMod();
+</script>
+
+<style>
+  .scene { --shade: linear-gradient(180deg, rgb(11 11 13 / .35), rgb(11 11 13 / .6) 50%, rgb(11 11 13 / .85)); position: fixed; inset: 0; z-index: -1; height: 100lvh; }
+</style>
+
+<style is:global>
+  #library { max-width: 1480px; min-height: 100svh; margin: 0 auto; padding: 1.5rem; }
+  #library > .note { padding: 4rem 0; text-align: center; }
+  .library { display: grid; grid-template-columns: 250px minmax(0, 1fr); align-items: start; gap: .8rem; user-select: none; -webkit-user-select: none; }
+  .filters { display: grid; gap: .75rem; }
+  .filters fieldset { display: grid; gap: .2rem; min-width: 0; margin: 0; padding: 1rem; border: 1px solid var(--edge); border-radius: 8px; background: var(--panel); }
+  .filters legend { float: left; margin-bottom: .5rem; padding: 0; font-weight: 700; }
+  .filters label { padding: .45rem .6rem; border-radius: 5px; color: #a9a9b2; font-size: .9rem; font-weight: 500; line-height: 1.3; cursor: pointer; }
+  .filters label:hover { background: rgb(255 255 255 / .05); color: #fff; }
+  .filters label:has(:checked) { background: rgb(167 123 255 / .16); color: var(--accent); }
+  .filters label:has(:focus-visible) { outline: 2px solid var(--accent); }
+  .filters input { position: absolute; opacity: 0; pointer-events: none; }
+  .tools { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: .7rem; margin-bottom: 1rem; }
+  .tools input, .tools select { width: 100%; height: 42px; padding: 0 .9rem; border: 1px solid rgb(255 255 255 / .12); border-radius: 6px; background: var(--panel); color: #fff; font-size: .95rem; }
+  .tools input::placeholder { color: var(--muted); }
+  .tools select { padding-right: 2.2rem; background: linear-gradient(45deg, transparent 50%, var(--muted) 50%) right 1.1rem center / 6px 6px no-repeat, linear-gradient(-45deg, transparent 50%, var(--muted) 50%) right calc(1.1rem - 6px) center / 6px 6px no-repeat, var(--panel); appearance: none; }
+
+  .list { display: grid; gap: 10px; }
+  .row { display: grid; grid-template-columns: 80px 1fr auto; align-items: center; gap: 1.1rem; padding: .8rem 1rem .8rem .8rem; border: 1px solid var(--edge); border-radius: 8px; background: var(--panel); }
+  .row:hover { background: #19191e; }
+  .picture { display: grid; place-items: center; flex: none; width: 80px; height: 80px; overflow: hidden; border-radius: 8px; background: #1a1a1d; }
+  .picture img { width: 100%; height: 100%; object-fit: cover; }
+  .picture .icon { width: 26px; height: 26px; }
+  .info { display: grid; gap: .35rem; min-width: 0; }
+  .info p { color: #a9a9b2; font-size: .9rem; line-height: 1.4; }
+  .name { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+  .row .name a { color: #fff; font: 800 1.15rem var(--display); font-stretch: 88%; letter-spacing: .02em; text-decoration: none; }
+  .row:hover .name a, .name a:focus-visible { text-decoration: underline; }
+  .badge { display: inline-flex; align-items: center; gap: .3rem; padding: .1rem .5rem; border-radius: 999px; font: 500 .72rem/1.6 var(--mono); }
+  .badge.blue { background: #152437; color: #58a6ff; }
+  .badge.red { background: #331a20; color: #ff6b76; }
+  .badge.green { background: #122a1e; color: #2ecc71; }
+  .badge.yellow { background: #2d2416; color: #d29922; }
+  .badge.gold { background: #302910; color: #f1c40f; }
+  .tags { display: flex; flex-wrap: wrap; gap: .35rem; }
+  .tag { padding: .1rem .55rem; border: 1px solid var(--edge); border-radius: 999px; background: #1c1c1f; color: #a9a9b2; font-size: .78rem; line-height: 1.5; }
+  .meta { display: flex; flex-wrap: wrap; gap: .2rem .9rem; color: #8b8b95; font-size: .78rem; overflow-wrap: anywhere; }
+  .meta b { color: #c9c9cf; font-weight: 600; }
+  .side { display: grid; justify-items: end; gap: 1.1rem; }
+  .version { display: inline-flex; align-items: center; gap: .35rem; color: #8b8b95; font: .78rem var(--mono); }
+  .buttons { display: flex; gap: .5rem; }
+
+  .back { display: inline-flex; align-items: center; gap: .35rem; margin-bottom: 1.4rem; color: #c9c9cf; font-size: .92rem; text-decoration: none; }
+  .mod > header { display: flex; align-items: flex-start; gap: 1rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--edge); }
+  .mod > header .picture { width: 96px; height: 96px; }
+  .mod > header .info { flex: 1; }
+  .mod > header .name { color: #a9a9b2; font-size: .85rem; }
+  .mod > header p { font-size: 1rem; }
+  .mod h1 { font-size: 1.8rem; font-weight: 800; }
+  .mod .votes { justify-self: start; }
+  .columns { display: grid; grid-template-columns: minmax(0, 1fr) 300px; align-items: start; gap: 1.2rem; padding-top: 1rem; }
+  .tabs { display: inline-flex; margin-bottom: 1rem; padding: .3rem; border: 1px solid var(--edge); border-radius: 999px; background: #18181c; }
+  .tabs button { padding: .55rem 1rem; border: 0; border-radius: 999px; background: none; color: #fff; font-size: .85rem; font-weight: 700; }
+  .tabs [aria-selected="true"] { background: rgb(167 123 255 / .22); color: var(--accent); }
+  .panel, aside section { border: 1px solid var(--edge); border-radius: 8px; background: var(--panel); }
+  .panel { padding: 1.4rem; }
+  .panel ol { margin: 0; padding: 0; list-style: none; }
+  .panel ol li { position: relative; padding: 0 0 1.5rem 1.4rem; border-left: 3px solid var(--accent); }
+  .panel ol li:last-child { padding-bottom: 0; }
+  .panel ol li::before { content: ""; position: absolute; top: .4rem; left: -7px; width: 11px; height: 11px; border-radius: 50%; background: var(--accent); }
+  .panel ol div { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .6rem; }
+  .panel ol a { color: #fff; font-weight: 700; text-decoration: none; overflow-wrap: anywhere; }
+  .panel ol a:hover { text-decoration: underline; }
+  .panel time, .panel ol p { color: #a9a9b2; font-size: .9rem; }
+  .panel ol p { margin-top: .5rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .panel ul { display: grid; gap: .8rem; }
+  .panel ul li { display: grid; grid-template-columns: 1fr 1fr 8.5rem; align-items: center; gap: 1rem; }
+  .panel ul .btn { justify-self: end; }
+  aside { display: grid; gap: .75rem; }
+  aside section { padding: 1rem; font-size: .9rem; }
+  aside h2 { margin-bottom: .6rem; font: 700 1rem var(--sans); }
+  aside dl, aside dd { margin: 0; }
+  aside dt { color: #8b8b95; font-size: .8rem; }
+  aside dd { margin-bottom: .6rem; color: #a9a9b2; overflow-wrap: anywhere; }
+  aside dd b { color: var(--text); }
+  aside a { color: #c9c9cf; }
+
+  @media (max-width: 860px) {
+    .columns { grid-template-columns: 1fr; }
+    .mod > header { flex-wrap: wrap; }
+    .mod > header .picture { width: 64px; height: 64px; }
+    .mod > header .info { flex-basis: calc(100% - 90px); }
+    .mod > header .btn { width: 100%; }
+  }
+  @media (max-width: 700px) {
+    #library { padding: 1.5rem .9rem; }
+    .library, .tools { grid-template-columns: 1fr; }
+    .filters { grid-template-columns: 1fr 1fr; }
+    .filters fieldset { align-content: start; padding: .8rem; }
+    .row { grid-template-columns: 52px 1fr; align-items: start; gap: .8rem; padding: .9rem; }
+    .row .picture { width: 52px; height: 52px; }
+    .side { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem .8rem; }
+    .buttons { flex-basis: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+  }
+</style>

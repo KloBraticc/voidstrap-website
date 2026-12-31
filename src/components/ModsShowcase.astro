@@ -1,0 +1,112 @@
+---
+import Icon from "./Icon.astro";
+import { links } from "../data/site.js";
+
+const mods = [
+  { name: "friends-display", note: "Live Roblox friend counter pill next to the top right navigation arrows.", on: false },
+  { name: "oneko", note: "A little cat that chases your cursor around Voidstrap.", on: true }
+];
+---
+<div class="showcase" id="showcase">
+  <section class="card">
+    <h2>Voidstrap mods</h2>
+    <p>Sandboxed mods that change the Voidstrap app itself: widgets, pages, cursors and small automations<span id="mod-count"></span>.</p>
+    <a class="btn" href="/mods"><Icon name="globe" />Explore mods</a>
+  </section>
+
+  <div class="stack">
+    {mods.map(({ name, note, on }) => (
+      <label class="mod">
+        <strong>{name}</strong>
+        <input type="checkbox" role="switch" checked={on} />
+        <span>{note}</span>
+      </label>
+    ))}
+  </div>
+
+  <ul class="updates" aria-label="Recent mod updates">
+    {[0, 1, 2].map(() => <li><a href="/mods"><strong></strong><span><time></time><Icon name="check" /></span></a></li>)}
+  </ul>
+
+  <section class="card">
+    <h2>Reviewed and maintained</h2>
+    <p>Every mod is checked automatically before it is published, and taken down mods turn off in the app on their own.</p>
+    <a class="btn" href={links.library} rel="noopener noreferrer"><Icon name="github" />View repository</a>
+  </section>
+</div>
+
+<script>
+  const root = document.getElementById("showcase");
+  const INDEX = "https://raw.githubusercontent.com/KloBraticc/voidstrap-mods-library/index/index.json";
+  const UNITS = [["year", 31536000], ["month", 2592000], ["day", 86400], ["hour", 3600], ["minute", 60]];
+  const relative = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+
+  function ago(date) {
+    const seconds = (date - Date.now()) / 1000;
+    const [unit, size] = UNITS.find(([, length]) => -seconds >= length) || ["minute", 60];
+    return relative.format(Math.round(seconds / size), unit);
+  }
+
+  async function load() {
+    const response = await fetch(INDEX);
+    if (!response.ok) return;
+    const { mods } = await response.json();
+    document.getElementById("mod-count").textContent = `, with ${mods.length} in the community library`;
+    const picks = mods.filter((mod) => mod.description).sort(() => Math.random() - .5);
+    root.querySelectorAll(".mod").forEach((card, index) => {
+      if (!picks[index]) return;
+      card.querySelector("strong").textContent = picks[index].name;
+      card.querySelector("span").textContent = picks[index].description;
+    });
+    const recent = [...mods].sort((a, b) => Date.parse(b.updated) - Date.parse(a.updated));
+    root.querySelectorAll(".updates a").forEach((link, index) => {
+      const mod = recent[index];
+      if (!mod) return link.parentElement.remove();
+      link.href = `/mods?mod=${encodeURIComponent(mod.id)}`;
+      link.querySelector("strong").textContent = `${mod.name} ${mod.version}`;
+      link.querySelector("time").textContent = `Updated ${ago(Date.parse(mod.updated))}`;
+      link.querySelector("time").dateTime = mod.updated;
+    });
+  }
+
+  const near = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    near.disconnect();
+    load().catch(() => {});
+  }, { rootMargin: "600px" });
+  near.observe(root);
+</script>
+
+<style>
+  .showcase { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 3rem 4rem; max-width: 1184px; margin: 0 auto; user-select: none; -webkit-user-select: none; }
+  .card { display: flex; flex-direction: column; align-items: flex-start; min-height: 300px; padding: 2.4rem 2rem 2.6rem; border: 1px solid var(--edge); border-radius: 8px; background: var(--panel); }
+  h2 { margin-bottom: .6rem; font-size: 1.35rem; font-weight: 800; font-stretch: 88%; letter-spacing: .03em; text-transform: uppercase; }
+  .card p { max-width: 46ch; margin-bottom: 1.5rem; color: var(--soft); line-height: 1.55; }
+  .btn { margin-top: auto; }
+
+  .stack { position: relative; height: 230px; }
+  .mod { position: absolute; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .45rem 1rem; width: min(350px, 82%); padding: 1.4rem 1.5rem; border: 1px solid var(--edge); border-radius: 8px; background: var(--panel); }
+  .mod:first-child { top: 0; right: 0; color: var(--muted); }
+  .mod:last-child { top: 90px; left: 0; border-color: rgb(255 255 255 / .16); box-shadow: 0 24px 60px rgb(0 0 0 / .55); }
+  .mod strong { font-size: 1.05rem; font-weight: 600; }
+  .mod span { grid-column: 1 / -1; display: -webkit-box; overflow: hidden; color: var(--muted); font-size: .82rem; line-height: 1.45; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; }
+  input { position: relative; width: 40px; height: 22px; margin: 0; border: 1px solid var(--line); border-radius: 11px; background: var(--bg); appearance: none; cursor: pointer; transition: background-color .15s; }
+  input::before { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #d8d8dc; transition: transform .15s; }
+  input:checked { border-color: var(--accent); background: var(--accent); }
+  input:checked::before { background: #0c0c0d; transform: translateX(18px); }
+
+  .updates { justify-self: end; width: min(290px, 100%); min-height: 200px; padding-left: 2rem; border-left: 1px solid var(--line); mask-image: linear-gradient(#000 70%, transparent); }
+  .updates a { display: block; min-height: 82px; padding: 1rem; border: 1px solid var(--edge); border-top-width: 0; background: var(--panel); text-decoration: none; }
+  .updates li:first-child a { border-top-width: 1px; border-radius: 8px 8px 0 0; }
+  .updates li:last-child a { border-radius: 0 0 8px 8px; }
+  .updates strong { color: #fff; font-size: .95rem; }
+  .updates a:hover strong, .updates a:active strong { color: var(--accent); }
+  .updates span { display: flex; align-items: center; gap: .4rem; margin-top: .25rem; color: #a9a9b2; font-size: .82rem; }
+  .updates time:empty + :global(.icon) { display: none; }
+  .updates :global(.icon) { color: #3fb950; }
+
+  @media (max-width: 860px) {
+    .showcase { grid-template-columns: 1fr; gap: 2rem; }
+    .updates { justify-self: stretch; width: auto; }
+  }
+</style>

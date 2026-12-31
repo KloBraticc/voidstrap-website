@@ -1,0 +1,29 @@
+---
+import Base from "../../layouts/Base.astro";
+---
+<Base title="Vote | Voidstrap" indexed={false} bars={false}>
+  <main class="vote">
+    <img src="/assets/img/brand/voidstrap-256.webp" alt="" width="56" height="56" draggable="false" />
+    <p id="message" role="status">Your vote was saved.</p>
+    <small>You can close this window.</small>
+  </main>
+</Base>
+
+<script>
+  const ERRORS = new Map([
+    ["403", "Your vote could not be verified. Voting does not work over a VPN or proxy."],
+    ["404", "This game does not have enough visits."],
+    ["409", "You already voted this month."],
+    ["423", "Voting is closed until next month."],
+    ["429", "Voting is busy right now. Please try again in a few minutes."]
+  ]);
+  const error = new URLSearchParams(location.search).get("error");
+  if (error) document.getElementById("message").textContent = ERRORS.get(error) || "Your vote could not be saved.";
+</script>
+
+<style is:global>
+  .vote { display: grid; place-content: center; justify-items: center; gap: .9rem; min-height: 100svh; padding: 1.5rem; text-align: center; user-select: none; -webkit-user-select: none; }
+  .vote img { border-radius: 12px; }
+  .vote p { max-width: 26rem; font-weight: 600; overflow-wrap: anywhere; }
+  .vote small { color: var(--muted); }
+</style>

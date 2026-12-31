@@ -1,0 +1,89 @@
+---
+import Icon from "./Icon.astro";
+import "../styles/feature.css";
+---
+<div class="featured" id="featured">
+  <div class="shade"></div>
+  <div class="info" hidden>
+    <span class="pill">Most played right now</span>
+    <h2></h2>
+    <div class="stats">
+      <span><Icon name="players" /><b></b></span>
+      <span class="likes"><i class="dot"></i><b></b></span>
+    </div>
+    <div class="actions">
+      <a class="play"><Icon name="play" />Play</a>
+      <a class="open" rel="noopener noreferrer" aria-label="View game page"><Icon name="external" /></a>
+    </div>
+  </div>
+</div>
+
+<script>
+  const root = document.getElementById("featured");
+  const part = (selector) => root.querySelector(selector);
+  const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
+
+  function playWhileVisible(id) {
+    const video = document.createElement("video");
+    if (navigator.connection?.saveData || !video.canPlayType('video/webm; codecs="vp9, opus"')) return;
+    Object.assign(video, { muted: true, loop: true, playsInline: true, disablePictureInPicture: true, disableRemotePlayback: true });
+    let visible = false;
+    const sync = () => {
+      if (visible && !document.hidden) {
+        if (!video.src) video.src = `/api/video?id=${id}`;
+        video.play().catch(() => {});
+      } else if (video.src) {
+        video.classList.remove("on");
+        video.removeAttribute("src");
+        video.load();
+      }
+    };
+    const seen = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
+    video.addEventListener("playing", () => video.classList.add("on"));
+    video.addEventListener("error", () => {
+      if (!video.src) return;
+      seen.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+      video.remove();
+    });
+    seen.observe(root);
+    document.addEventListener("visibilitychange", sync);
+    part(".shade").before(video);
+  }
+
+  async function load() {
+    const response = await fetch("/api/featured");
+    if (!response.ok) throw new Error(String(response.status));
+    const game = await response.json();
+    if (game.thumbnail) {
+      const poster = Object.assign(document.createElement("img"), { className: "poster", alt: "", decoding: "async", draggable: false, src: game.thumbnail });
+      root.prepend(poster);
+    }
+    part("h2").textContent = game.name;
+    part(".stats b").textContent = compact.format(game.players);
+    part(".likes").hidden = game.likes === null;
+    part(".likes b").textContent = `${game.likes}%`;
+    part(".play").href = game.launch;
+    part(".open").href = game.url;
+    part(".info").hidden = false;
+    if (game.videoId) playWhileVisible(game.videoId);
+  }
+
+  const near = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    near.disconnect();
+    load().catch(() => { root.parentElement.hidden = true; });
+  }, { rootMargin: "600px" });
+  near.observe(root);
+</script>
+
+<style>
+  .featured { max-width: 1280px; height: clamp(320px, 38vw, 480px); margin: 0 auto; }
+  h2 { margin: .7rem 0 .4rem; }
+  b { font-weight: inherit; }
+  .featured :global(video) { opacity: 0; transition: opacity .4s; }
+  .featured :global(video.on) { opacity: 1; }
+</style>

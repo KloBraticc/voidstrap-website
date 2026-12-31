@@ -1,0 +1,6 @@
+---
+import { icons } from "../data/icons.js";
+const { name } = Astro.props;
+const { box, body } = icons[name];
+---
+<svg class="icon" viewBox={box} aria-hidden="true" set:html={body} />

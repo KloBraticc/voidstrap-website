@@ -1,0 +1,48 @@
+---
+import Sprite from "../components/Sprite.astro";
+import Base from "../layouts/Base.astro";
+import "../styles/feature.css";
+---
+<Base title="Invite unavailable | Voidstrap" description="This Voidstrap invite link is not valid." indexed={false} bars={false}>
+  <main id="invite">
+    <div class="missing">
+      <h1>Invite unavailable</h1>
+      <p>This invite link is broken or has expired. Ask your friend for a fresh one.</p>
+      <a class="btn accent" href="/">Return home</a>
+    </div>
+  </main>
+  <Sprite names={["players", "play", "external", "download"]} />
+</Base>
+
+<script>
+  const play = document.getElementById("play");
+  if (play) {
+    const opened = () => { document.getElementById("hint").textContent = "Roblox should be opening now. Nothing happened?"; };
+    play.addEventListener("click", opened);
+    setTimeout(() => {
+      opened();
+      location.href = play.href;
+    }, 700);
+  }
+</script>
+
+<style is:global>
+  body { min-height: 100svh; background: radial-gradient(70vmax circle at 8% -5%, rgb(124 77 255 / .42), transparent 70%), radial-gradient(70vmax circle at 95% 105%, rgb(196 167 255 / .26), transparent 70%), var(--bg) fixed; }
+  #invite { max-width: 1280px; margin: 0 auto; padding: 4rem 1.5rem; user-select: none; -webkit-user-select: none; }
+  .missing { display: grid; place-content: center; justify-items: center; gap: .6rem; min-height: 60svh; text-align: center; }
+  .missing h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); letter-spacing: -.03em; }
+  .missing p { margin-bottom: 1.2rem; color: var(--muted); }
+  .eyebrow { margin-bottom: 1rem; color: var(--muted); font: 800 .85rem var(--display); font-stretch: 88%; letter-spacing: .08em; text-transform: uppercase; }
+  .featured { height: clamp(340px, 42vw, 520px); border: 1px solid var(--line); }
+  .pills { display: flex; flex-wrap: wrap; gap: .45rem; }
+  .title { display: flex; align-items: center; gap: .9rem; min-width: 0; margin: .8rem 0 .5rem; }
+  .title > div { min-width: 0; }
+  .title img { flex: none; border: 1px solid rgb(255 255 255 / .15); border-radius: 10px; }
+  .by { color: rgb(255 255 255 / .75); font-size: .95rem; }
+  .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1.2rem; padding: 1rem 1.2rem; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  .foot p { color: var(--muted); }
+  @media (max-width: 560px) {
+    #invite { padding: 2.5rem 1rem; }
+    .title img { width: 46px; height: 46px; }
+  }
+</style>
