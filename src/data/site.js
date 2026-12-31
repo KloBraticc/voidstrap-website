@@ -11,7 +11,7 @@ export const links = {
   github,
   releases: `${github}/releases/latest`,
   contributors: `${github}/graphs/contributors`,
-  license: `${github}/blob/main/LICENSE.BLOXSTRAP`,
+  license: `${github}/blob/main/LICENSE`,
   library: "https://github.com/KloBraticc/voidstrap-mods-library",
   wiki: "https://wiki.voidstrapp.pages.dev",
   android: "https://wiki.voidstrapp.pages.dev/start/android/",
