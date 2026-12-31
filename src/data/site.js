@@ -25,11 +25,11 @@ export const menu = [
     { label: "Home", href: "/#top", note: "Back to the top and the quick download buttons.", art: 0 },
     { label: "Most played", href: "/#features", note: "The game everyone is playing right now.", art: 3 },
     { label: "News", href: "/news", note: "Releases and announcements, newest first.", art: 8 },
+    { label: "Changelog", href: "/changelog", note: "See what changed in every release.", art: 7 },
     { label: "Mods", href: "/#mods", note: "See how Voidstrap mods are checked and run.", art: 9 }
   ] },
   { title: "Resources", items: [
     { label: "Download", href: links.releases, note: "Grab the latest release for your system.", art: 4 },
-    { label: "Changelog", href: "/changelog", note: "See what changed in every release.", art: 12 },
     { label: "Wiki", href: links.wiki, note: "Guides, settings and troubleshooting.", art: 5 },
     { label: "Mods library", href: "/mods", note: "Browse and publish community mods.", art: 10 }
   ] },
