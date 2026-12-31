@@ -5,11 +5,11 @@ import hero from "../assets/hero.webp";
 const { image = hero } = Astro.props;
 ---
 <div class="backdrop" aria-hidden="true">
-  <Picture src={image}width={1920} height={1080} formats={["avif"]} fallbackFormat="webp" widths={[960, 1440, 1920]} sizes="(max-width: 860px) 320px, 100vw" quality={45} alt="" loading="eager" fetchpriority="high" decoding="async" draggable="false" />
+  <Picture src={image} width={1920} height={1080} formats={["avif"]} fallbackFormat="webp" widths={[960, 1440, 1920]} sizes="(max-width: 860px) 320px, 100vw" quality={45} alt="" loading="eager" fetchpriority="high" decoding="async" draggable="false" />
 </div>
 
 <style>
   .backdrop { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
-  .backdrop :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: var(--focus, center); }
+  .backdrop :global(img) { width: 100%; height: var(--zoom, 100%); object-fit: cover; object-position: var(--focus, center); translate: var(--shift, none); }
   .backdrop::after { content: ""; position: absolute; inset: 0; background: var(--shade); }
 </style>

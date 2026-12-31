@@ -27,9 +27,12 @@ const pictures = await newsPictures(posts);
 
 <style>
   main { min-height: 100svh; user-select: none; -webkit-user-select: none; }
-  header { --focus: center 37%; --shade: linear-gradient(180deg, rgb(11 11 13 / .3), rgb(11 11 13 / .5) 45%, var(--bg)); position: relative; isolation: isolate; display: grid; place-content: end center; gap: .4rem; min-height: clamp(280px, 23vw, 500px); padding: 2rem 1.5rem 4.2rem; text-align: center; text-shadow: 0 2px 14px rgb(0 0 0 / .8); }
+  header { --focus: center 45%; --shade: linear-gradient(180deg, rgb(11 11 13 / .3), rgb(11 11 13 / .5) 45%, var(--bg)); position: relative; isolation: isolate; display: grid; place-content: center; gap: .4rem; min-height: clamp(280px, 23vw, 600px); padding: 2rem 1.5rem 4.5rem; text-align: center; text-shadow: 0 2px 14px rgb(0 0 0 / .8); }
   h1 { font: 700 clamp(2.2rem, 5vw, 3.2rem)/1.1 var(--sans); letter-spacing: -.03em; }
   p { color: #e4e4ea; }
+  @media (max-width: 860px) {
+    header { --zoom: 150%; --shift: 0 -22%; }
+  }
 </style>
 
 <style is:global>
