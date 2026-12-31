@@ -1,0 +1,49 @@
+---
+import { changelogIcons, renderReleases } from "../../functions/_lib/changelog.js";
+import Browse from "../components/Browse.astro";
+import Cover from "../components/Cover.astro";
+import DownloadBanner from "../components/DownloadBanner.astro";
+import Pager from "../components/Pager.astro";
+import Sprite from "../components/Sprite.astro";
+import { releases } from "../data/releases.js";
+import Base from "../layouts/Base.astro";
+import "../styles/changelog.css";
+
+const SIZE = 8;
+---
+<Base title="Changelog | Voidstrap" description="Every Voidstrap release and what changed in it: new features, improvements and fixes.">
+  <main>
+    <Cover title="Changelog" line="Every Voidstrap release and what changed in it." />
+    <div class="wrap">
+      <Browse kinds={[["feature", "Features"], ["improvement", "Improvements"], ["fix", "Fixes"]]} />
+      <div class="releases" id="releases" data-size={SIZE} set:html={String(renderReleases(releases, SIZE))} />
+      <Pager />
+      <DownloadBanner />
+    </div>
+  </main>
+  <Sprite names={changelogIcons} />
+</Base>
+
+<script>
+  import { loadReleases, renderRelease } from "../../functions/_lib/changelog.js";
+  import { browse } from "../scripts/browse.js";
+
+  const RECENT = 10;
+  const list = document.getElementById("releases");
+  const show = browse(list);
+
+  async function refresh() {
+    const releases = await loadReleases(RECENT);
+    for (const release of releases.reverse()) {
+      const old = document.getElementById(release.id);
+      if (old?.dataset.length === String(release.body.length)) continue;
+      const holder = document.createElement("template");
+      holder.innerHTML = String(renderRelease(release));
+      if (old) old.replaceWith(holder.content);
+      else list.prepend(holder.content);
+    }
+    show();
+  }
+
+  addEventListener("load", () => setTimeout(() => refresh().catch(() => {}), 1000));
+</script>

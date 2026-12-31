@@ -1,0 +1,20 @@
+---
+import Icon from "./Icon.astro";
+---
+<div class="pager">
+  <button type="button" value="-1" aria-label="Previous page"><Icon name="back" /></button>
+  <output>Page 1</output>
+  <button type="button" value="1" aria-label="Next page"><Icon name="back" /></button>
+</div>
+
+<style>
+  .pager { display: flex; align-items: center; justify-content: center; gap: .5rem; user-select: none; -webkit-user-select: none; }
+  output { font-size: .95rem; font-weight: 600; }
+  button { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: none; }
+  button:hover:enabled { background: rgb(255 255 255 / .08); }
+  button:disabled { opacity: .3; cursor: default; }
+  button:last-child { rotate: 180deg; }
+  @media (scripting: none) {
+    .pager { display: none; }
+  }
+</style>

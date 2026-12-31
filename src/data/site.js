@@ -29,6 +29,7 @@ export const menu = [
   ] },
   { title: "Resources", items: [
     { label: "Download", href: links.releases, note: "Grab the latest release for your system.", art: 4 },
+    { label: "Changelog", href: "/changelog", note: "See what changed in every release.", art: 12 },
     { label: "Wiki", href: links.wiki, note: "Guides, settings and troubleshooting.", art: 5 },
     { label: "Mods library", href: "/mods", note: "Browse and publish community mods.", art: 10 }
   ] },
@@ -42,6 +43,7 @@ export const menu = [
 export const footer = [
   { label: "Download", href: links.releases },
   { label: "News", href: "/news" },
+  { label: "Changelog", href: "/changelog" },
   { label: "Mods library", href: "/mods" },
   { label: "Wiki", href: links.wiki },
   { label: "Source code", href: links.github },

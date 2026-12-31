@@ -5,9 +5,9 @@ export const json = (data, status = 200, cache = "no-store") => Response.json(da
 
 export const fail = (status, error) => json({ error }, status);
 
-export async function getJson(url, cacheTtl) {
+export async function getJson(url, { cacheTtl, token } = {}) {
   const response = await fetch(url, {
-    headers: { Accept: "application/json" },
+    headers: { Accept: "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     signal: AbortSignal.timeout(6000),
     ...(cacheTtl ? { cf: { cacheTtl, cacheEverything: true } } : {})
   });

@@ -35,6 +35,7 @@ button { cursor: pointer; }
 .btn.chip:hover, .btn.chip:active { border-color: #3a3a3e; background: #222225; }
 
 .pill { display: inline-flex; align-items: center; gap: .45rem; padding: .3rem .8rem; border: 1px solid rgb(255 255 255 / .2); border-radius: 999px; background: rgb(60 60 66 / .85); color: #fff; font-size: .8rem; font-weight: 600; }
+.wrap { display: grid; gap: 1.8rem; width: min(1184px, 100% - 1.8rem); margin: 0 auto; padding: 2.4rem 0 1.5rem; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
 .note { color: var(--soft); }
 .note a { color: var(--accent); }

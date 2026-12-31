@@ -1,0 +1,16 @@
+---
+import Backdrop from "./Backdrop.astro";
+
+const { title, line, image } = Astro.props;
+---
+<header>
+  <Backdrop image={image} />
+  <h1>{title}</h1>
+  <p>{line}</p>
+</header>
+
+<style>
+  header { --shade: linear-gradient(180deg, rgb(11 11 13 / .3), rgb(11 11 13 / .5) 45%, var(--bg)); position: relative; isolation: isolate; display: grid; place-content: center; gap: .3rem; min-height: clamp(280px, 25vw, 600px); padding: 2rem 1.5rem; text-align: center; text-shadow: 0 2px 14px rgb(0 0 0 / .8); user-select: none; -webkit-user-select: none; }
+  h1 { font-size: clamp(2.6rem, 5vw, 4rem); font-weight: 800; line-height: 1; text-transform: uppercase; }
+  p { color: #e4e4ea; font-size: 1.05rem; text-wrap: balance; }
+</style>

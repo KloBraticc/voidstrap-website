@@ -17,11 +17,11 @@ function genresOf(game) {
 }
 
 async function loadGame(placeId) {
-  const { universeId } = await getJson(`https://apis.roblox.com/universes/v1/places/${placeId}/universe`, 3600);
+  const { universeId } = await getJson(`https://apis.roblox.com/universes/v1/places/${placeId}/universe`, { cacheTtl: 3600 });
   if (!universeId) return null;
-  const image = (url) => getJson(url, 3600).catch(() => null);
+  const image = (url) => getJson(url, { cacheTtl: 3600 }).catch(() => null);
   const [games, thumbs, icons] = await Promise.all([
-    getJson(`https://games.roblox.com/v1/games?universeIds=${universeId}`, FRESH_SECONDS),
+    getJson(`https://games.roblox.com/v1/games?universeIds=${universeId}`, { cacheTtl: FRESH_SECONDS }),
     image(`https://thumbnails.roblox.com/v1/games/multiget/thumbnails?universeIds=${universeId}&countPerUniverse=1&size=768x432&format=Png&isCircular=false`),
     image(`https://thumbnails.roblox.com/v1/games/icons?universeIds=${universeId}&size=256x256&format=Png&isCircular=false`)
   ]);

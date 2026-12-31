@@ -18,7 +18,7 @@ function decode(token) {
 }
 
 async function loadProfile(id) {
-  const optional = (url) => getJson(url, FRESH_SECONDS).catch(() => null);
+  const optional = (url) => getJson(url, { cacheTtl: FRESH_SECONDS }).catch(() => null);
   const [user, avatar, friends, groups, badges, favorites] = await Promise.all([
     optional(`https://users.roblox.com/v1/users/${id}`),
     optional(`https://thumbnails.roblox.com/v1/users/avatar?userIds=${id}&size=420x420&format=Png&isCircular=false`),

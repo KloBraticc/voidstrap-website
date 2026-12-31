@@ -1,11 +1,6 @@
 ---
-import { Picture } from "astro:assets";
-import banner from "../assets/banner.webp";
-import Android from "../assets/platforms/android.svg";
-import Apple from "../assets/platforms/apple.svg";
-import Linux from "../assets/platforms/linux.svg";
-import Windows from "../assets/platforms/windows.svg";
 import Backdrop from "../components/Backdrop.astro";
+import DownloadBanner from "../components/DownloadBanner.astro";
 import FeaturedGame from "../components/FeaturedGame.astro";
 import Icon from "../components/Icon.astro";
 import InstallDialog from "../components/InstallDialog.astro";
@@ -52,22 +47,12 @@ const about = {
         <a class="btn chip" href={links.contributors} rel="noopener noreferrer"><Icon name="contributors" />Contributors</a>
       </div>
       <ul class="platforms" aria-label="Available for">
-        <li><Windows width="14" height="14" role="img" aria-label="Windows" /></li>
-        <li><Apple width="14" height="14" role="img" aria-label="macOS" /></li>
-        <li><Linux width="14" height="14" role="img" aria-label="Linux" /></li>
-        <li><Android width="14" height="14" role="img" aria-label="Android" /></li>
+        {[["windows", "Windows"], ["apple", "macOS"], ["linux", "Linux"], ["android", "Android"]].map(([icon, name]) => <li><Icon name={icon} /><span class="hidden">{name}</span></li>)}
       </ul>
     </section>
     <section class="block" id="features"><FeaturedGame /></section>
     <section class="block" id="mods"><ModsShowcase /></section>
-    <section class="block">
-      <div class="banner">
-        <Picture src={banner} width={1184} height={666} formats={["avif"]} fallbackFormat="webp" widths={[640, 1184]} sizes="(max-width: 860px) 640px, 1184px" quality={50} alt="" loading="lazy" decoding="async" draggable="false" />
-        <img class="logo" src="/assets/img/brand/voidstrap-256.webp" alt="" width="96" height="96" loading="lazy" draggable="false" />
-        <p><b>Total FastFlag control</b>, a growing <b>mods library</b> and custom <b>themes</b> on Windows, macOS, Linux and Android. <b>Completely free.</b></p>
-        <a class="get" href={links.releases} rel="noopener noreferrer"><Icon name="save" />Download</a>
-      </div>
-    </section>
+    <section class="block"><DownloadBanner /></section>
   </main>
   <InstallDialog />
 </Base>
@@ -79,18 +64,6 @@ const about = {
   .row { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
   .chips { margin-top: 1.2rem; }
   .platforms { display: flex; gap: 1.1rem; margin-top: 1.8rem; opacity: .6; }
-  .platforms svg { display: block; }
+  .platforms :global(.icon) { display: block; width: 14px; height: 14px; }
   .block { padding: 4rem 1.5rem 2rem; }
-  .banner { position: relative; isolation: isolate; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 2.2rem; max-width: 1184px; margin: 0 auto; padding: 2.2rem 3rem; overflow: hidden; border: 1px solid var(--edge); border-radius: 16px; background: var(--panel); user-select: none; -webkit-user-select: none; }
-  .banner picture { position: absolute; inset: 0; z-index: -1; }
-  .banner picture :global(img) { width: 100%; height: 100%; object-fit: cover; }
-  .banner picture::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(14 14 17 / .92), rgb(14 14 17 / .6) 60%, rgb(14 14 17 / .35)); }
-  .banner p { max-width: 60ch; color: rgb(255 255 255 / .85); font-size: 1.15rem; line-height: 1.45; }
-  .banner b { color: #fff; font-weight: 600; }
-  .get { display: inline-flex; align-items: center; gap: .6rem; padding: 1rem 2.4rem; border: 2px solid rgb(255 255 255 / .7); border-radius: 999px; background: rgb(50 44 44 / .72); color: #fff; font: 800 1.5rem var(--display); font-stretch: 88%; letter-spacing: .03em; text-decoration: none; text-transform: uppercase; }
-  .get:hover, .get:active { background: rgb(80 72 72 / .8); }
-  .get :global(.icon) { width: 22px; height: 22px; }
-  @media (max-width: 860px) {
-    .banner { grid-template-columns: 1fr; justify-items: center; gap: 1.4rem; padding: 2rem 1.5rem; text-align: center; }
-  }
 </style>

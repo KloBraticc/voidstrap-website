@@ -20,7 +20,7 @@ const number = (value) => value.toLocaleString("en-US");
 
 async function loadImages(id) {
   if (!id) return {};
-  const image = (url) => getJson(url, 3600).catch(() => null);
+  const image = (url) => getJson(url, { cacheTtl: 3600 }).catch(() => null);
   const [icon, banner] = await Promise.all([
     image(`https://thumbnails.roblox.com/v1/games/icons?universeIds=${id}&returnPolicy=PlaceHolder&size=150x150&format=Png&isCircular=false`),
     image(`https://thumbnails.roblox.com/v1/games/multiget/thumbnails?universeIds=${id}&countPerUniverse=1&defaults=true&size=768x432&format=Png&isCircular=false`)
