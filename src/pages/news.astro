@@ -16,6 +16,7 @@ const pictures = await newsPictures(posts);
     <header>
       <Backdrop image={cover} />
       <h1>News</h1>
+      <p>Releases and announcements, newest first.</p>
     </header>
     <div id="posts" data-pictures={encodeURIComponent(JSON.stringify(pictures))} set:html={String(renderNews(posts, pictures))} />
   </main>
@@ -25,9 +26,10 @@ const pictures = await newsPictures(posts);
 </Base>
 
 <style>
-  main { min-height: 100svh; }
-  header { --focus: center 37%; --shade: linear-gradient(180deg, rgb(11 11 13 / .3), rgb(11 11 13 / .5) 45%, var(--bg)); position: relative; isolation: isolate; display: grid; place-content: end center; min-height: clamp(260px, 22vw, 480px); padding: 2rem 1.5rem 4.2rem; }
-  h1 { font: 700 clamp(2.2rem, 5vw, 3.2rem)/1.1 var(--sans); letter-spacing: -.03em; text-shadow: 0 2px 14px rgb(0 0 0 / .7); }
+  main { min-height: 100svh; user-select: none; -webkit-user-select: none; }
+  header { --focus: center 37%; --shade: linear-gradient(180deg, rgb(11 11 13 / .3), rgb(11 11 13 / .5) 45%, var(--bg)); position: relative; isolation: isolate; display: grid; place-content: end center; gap: .4rem; min-height: clamp(280px, 23vw, 500px); padding: 2rem 1.5rem 4.2rem; text-align: center; text-shadow: 0 2px 14px rgb(0 0 0 / .8); }
+  h1 { font: 700 clamp(2.2rem, 5vw, 3.2rem)/1.1 var(--sans); letter-spacing: -.03em; }
+  p { color: #e4e4ea; }
 </style>
 
 <style is:global>

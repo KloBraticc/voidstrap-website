@@ -144,9 +144,9 @@ const library = await loadLibrary().catch(() => ({ commit: "main", mods: [] }));
 </style>
 
 <style is:global>
-  #library { max-width: 1480px; min-height: 100svh; margin: 0 auto; padding: 1.5rem; }
+  #library { max-width: 1480px; min-height: 100svh; margin: 0 auto; padding: 1.5rem; user-select: none; -webkit-user-select: none; }
   #library > .note { padding: 4rem 0; text-align: center; }
-  .library { display: grid; grid-template-columns: 250px minmax(0, 1fr); align-items: start; gap: .8rem; user-select: none; -webkit-user-select: none; }
+  .library { display: grid; grid-template-columns: 250px minmax(0, 1fr); align-items: start; gap: .8rem; }
   .filters { display: grid; gap: .75rem; }
   .filters fieldset { display: grid; gap: .2rem; min-width: 0; margin: 0; padding: 1rem; border: 1px solid var(--edge); border-radius: 8px; background: var(--panel); }
   .filters legend { float: left; margin-bottom: .5rem; padding: 0; font-weight: 700; }
