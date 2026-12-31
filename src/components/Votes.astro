@@ -1,5 +1,7 @@
-<div id="turnstile"></div>
-<p id="vote-status" role="alert" hidden></p>
+<div id="voting">
+  <div id="turnstile"></div>
+  <p id="vote-status" role="alert" hidden></p>
+</div>
 
 <script>
   const API = "/api/mod-votes";
@@ -7,6 +9,7 @@
   const KEEP_MS = 7 * 86400000;
   const widgets = new Map(Array.from(document.querySelectorAll("[data-vote]"), (widget) => [widget.dataset.vote, widget]));
   const status = document.getElementById("vote-status");
+  const voting = document.getElementById("voting");
   let state = { totals: {}, votes: {} };
   let siteKey = null;
   let turnstile = null;
@@ -119,6 +122,9 @@
     const widget = button.parentElement;
     const id = widget.dataset.vote;
     const value = Number(button.value);
+    const host = button.closest("dialog") || document.body;
+    if (voting.parentElement !== host) host.append(voting);
+    host.addEventListener("close", () => say(""), { once: true });
     widget.dataset.busy = "true";
     say("");
     draw(id);
@@ -139,6 +145,8 @@
 </script>
 
 <style>
-  div, p { position: fixed; right: 1rem; bottom: 1rem; z-index: 50; }
-  p { max-width: min(26rem, 100vw - 2rem); padding: .7rem 1rem; border: 1px solid #5a2a2a; border-radius: 8px; background: #221314; color: #ffb5b5; font-size: .85rem; }
+  #voting { position: fixed; right: 1rem; bottom: 1rem; z-index: 50; }
+  :global(dialog) > #voting { position: static; padding: 0 1.5rem; }
+  :global(dialog) > #voting > * { margin-bottom: 1rem; }
+  p { max-width: 26rem; padding: .7rem 1rem; border: 1px solid #5a2a2a; border-radius: 8px; background: #221314; color: #ffb5b5; font-size: .85rem; }
 </style>

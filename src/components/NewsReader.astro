@@ -1,0 +1,84 @@
+---
+import Icon from "./Icon.astro";
+---
+<dialog id="reader" closedby="any" aria-labelledby="reader-title">
+  <header>
+    <img alt="" draggable="false" hidden />
+    <time class="pill"></time>
+    <h2 id="reader-title"></h2>
+  </header>
+  <p></p>
+  <footer>
+    <form method="dialog"><button class="close">Close</button></form>
+  </footer>
+  <form method="dialog"><button class="cross" aria-label="Close"><Icon name="close" /></button></form>
+</dialog>
+
+<script>
+  const reader = document.getElementById("reader");
+  const part = (selector) => reader.querySelector(selector);
+  const fullDate = new Intl.DateTimeFormat("en", { dateStyle: "full", timeZone: "UTC" });
+  let shown = null;
+
+  function putBack() {
+    shown?.append(part(".more"));
+    shown = null;
+  }
+
+  function open(id) {
+    const post = document.getElementById(id);
+    if (!post?.matches(".post")) return;
+    const picture = post.querySelector("img");
+    const time = post.querySelector("time");
+    putBack();
+    part("img").hidden = !picture;
+    if (picture) part("img").src = picture.src;
+    part("time").hidden = !time;
+    part("time").textContent = time ? fullDate.format(new Date(time.dateTime)) : "";
+    part("h2").textContent = post.querySelector("h2").textContent;
+    part("p").textContent = post.querySelector("p")?.textContent || "";
+    part("footer").prepend(post.querySelector(".more"));
+    shown = post;
+    history.replaceState(null, "", `#${id}`);
+    if (!reader.open) reader.showModal();
+  }
+
+  const openAddress = () => open(location.hash.slice(1));
+
+  document.getElementById("posts").addEventListener("click", (event) => {
+    const link = event.target.closest("h2 a");
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    open(link.hash.slice(1));
+  });
+  reader.addEventListener("close", () => {
+    putBack();
+    history.replaceState(null, "", location.pathname);
+  });
+  addEventListener("hashchange", openAddress);
+  openAddress();
+</script>
+
+<style>
+  dialog { width: min(680px, 100% - 28px); max-height: calc(100dvh - 28px); padding: 0; border: 1px solid var(--edge); border-radius: 10px; background: #202024; color: #fff; box-shadow: 0 24px 60px rgb(0 0 0 / .6); animation: drop-in .18s ease-out; }
+  dialog::backdrop { background: rgb(0 0 0 / .6); }
+  header { position: relative; isolation: isolate; display: grid; align-content: end; justify-items: start; gap: .6rem; min-height: 130px; padding: 1.2rem 1.5rem; background: linear-gradient(120deg, transparent 30%, rgb(167 123 255 / .45)); }
+  header:has(img:not([hidden])) { min-height: 210px; }
+  header::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgb(0 0 0 / .88), rgb(0 0 0 / .45) 55%, rgb(0 0 0 / .05)); }
+  header:has(img[hidden])::before { display: none; }
+  img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  h2 { font: 700 1.5rem/1.25 var(--sans); letter-spacing: -.01em; }
+  dialog > p { padding: 1.2rem 1.5rem; color: #e4e4ea; font-size: .95rem; white-space: pre-line; overflow-wrap: anywhere; }
+  footer form { margin-left: auto; }
+  footer { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .9rem 1.5rem 1rem; border-top: 1px solid var(--edge); background: #1a1a1d; }
+  button { border: 1px solid var(--edge); border-radius: 6px; background: #2d2d32; color: #fff; }
+  button:hover { background: #3a3a40; }
+  .close { height: 36px; padding: 0 1rem; font-size: .9rem; }
+  .cross { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 32px; height: 32px; }
+</style>
+
+<style is:global>
+  #reader .more { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+  #reader .more a { display: inline-flex; align-items: center; gap: .5rem; height: 36px; padding: 0 .9rem; border-radius: 6px; background: #c4a7ff; color: #1a1124; font-size: .9rem; font-weight: 600; text-decoration: none; }
+  #reader .more a:hover { background: #d3bcff; }
+</style>

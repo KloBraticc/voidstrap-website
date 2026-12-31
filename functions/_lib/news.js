@@ -1,4 +1,4 @@
-import { html, renderVotes } from "./html.js";
+import { html, icon, renderVotes } from "./html.js";
 import { getJson } from "./http.js";
 
 const FEED = "https://raw.githubusercontent.com/KloBraticc/VoidstrapNews-/main/feed.json";
@@ -42,9 +42,9 @@ export const renderNews = (posts, pictures = {}) => (posts.length ? html`${posts
     ${post.date && html`<time datetime="${post.date}">${dates.format(new Date(post.date))}</time>`}
     <h2><a href="#${post.id}">${post.title}</a></h2>
     ${post.body && html`<p>${post.body}</p>`}
-    <div class="actions">
-      ${post.links.map((link) => html`<a class="btn chip" href="${link.url}" rel="noopener noreferrer">${link.label}</a>`)}
-      ${renderVotes(`news/${post.id}`)}
-    </div>
+  </div>
+  <div class="more">
+    ${renderVotes(`news/${post.id}`)}
+    ${post.links.map((link) => html`<a href="${link.url}" rel="noopener noreferrer">${icon("external")}${link.label}</a>`)}
   </div>
 </article>`)}` : html`<p class="note">The news could not be loaded right now. <a href="https://github.com/KloBraticc/VoidstrapNews-" rel="noopener noreferrer">Read it on GitHub</a>.</p>`);
