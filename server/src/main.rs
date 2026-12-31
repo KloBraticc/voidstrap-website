@@ -60,10 +60,16 @@ fn parse_redirects(text: &str) -> Vec<(String, String, StatusCode)> {
         .collect()
 }
 
-async fn apply(State(rules): State<Arc<Rules>>, req: Request, next: Next) -> Response {
+async fn apply(State(rules): State<Arc<Rules>>, mut req: Request, next: Next) -> Response {
     let path = req.uri().path().to_owned();
     if let Some((_, to, status)) = rules.redirects.iter().find(|(from, ..)| *from == path) {
         return (*status, [(header::LOCATION, to.as_str())]).into_response();
+    }
+    let page = format!("{path}.html");
+    if Path::new(DIST).join(page.trim_start_matches('/')).is_file() {
+        if let Ok(uri) = page.parse() {
+            *req.uri_mut() = uri;
+        }
     }
     let mut res = next.run(req).await;
     let headers = res.headers_mut();
@@ -93,7 +99,7 @@ async fn main() {
     let port: u16 = std::env::var("PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(8080);
 
     let app = Router::new()
-        .fallback_service(ServeDir::new(DIST).fallback(ServeFile::new(format!("{DIST}/index.html"))))
+        .fallback_service(ServeDir::new(DIST).not_found_service(ServeFile::new(format!("{DIST}/404.html"))))
         .layer(middleware::from_fn_with_state(rules, apply));
 
     let listener = tokio::net::TcpListener::bind(SocketAddr::from(([127, 0, 0, 1], port)))
