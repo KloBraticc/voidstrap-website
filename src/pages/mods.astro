@@ -111,13 +111,17 @@ const library = await loadLibrary().catch(() => ({ commit: "main", mods: [] }));
     const changes = loadChanges();
     let versions = null;
     const select = (tab) => {
+      if (tab.getAttribute("aria-selected") === "true") return;
+      const side = tab === tabs[0] ? -36 : 36;
       for (const item of tabs) {
         const active = item === tab;
+        const panel = document.getElementById(item.getAttribute("aria-controls"));
         item.setAttribute("aria-selected", String(active));
         item.tabIndex = active ? 0 : -1;
-        document.getElementById(item.getAttribute("aria-controls")).hidden = !active;
+        panel.hidden = !active;
+        if (active) panel.animate([{ opacity: 0, transform: `translateX(${side}px)` }, {}], { duration: 260, easing: "cubic-bezier(.2, .8, .2, 1)" });
       }
-      if (tab.id === "versions-tab") versions ??= changes.then(loadVersions);
+      if (tab === tabs[1]) versions ??= changes.then(loadVersions);
     };
     mod.querySelector(".tabs").addEventListener("click", (event) => {
       const tab = event.target.closest('[role="tab"]');
@@ -155,6 +159,17 @@ const library = await loadLibrary().catch(() => ({ commit: "main", mods: [] }));
   .tools input, .tools select { width: 100%; height: 42px; padding: 0 .9rem; border: 1px solid rgb(255 255 255 / .12); border-radius: 6px; background: var(--panel); color: #fff; font-size: .95rem; }
   .tools input::placeholder { color: var(--muted); }
   .tools select { padding-right: 2.2rem; background: linear-gradient(45deg, transparent 50%, var(--muted) 50%) right 1.1rem center / 6px 6px no-repeat, linear-gradient(-45deg, transparent 50%, var(--muted) 50%) right calc(1.1rem - 6px) center / 6px 6px no-repeat, var(--panel); appearance: none; }
+  @supports (appearance: base-select) {
+    .tools select, .tools ::picker(select) { appearance: base-select; }
+    .tools select { align-items: center; padding-right: 1.1rem; background: var(--panel); }
+    .tools select:open { border-color: var(--accent); }
+    .tools ::picker-icon { content: ""; width: 8px; height: 8px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); transition: transform .15s; }
+    .tools select:open::picker-icon { transform: translateY(2px) rotate(225deg); }
+    .tools ::picker(select) { margin-top: 6px; padding: 5px; border: 1px solid rgb(255 255 255 / .12); border-radius: 8px; background: var(--panel); color: #fff; box-shadow: 0 18px 40px rgb(0 0 0 / .5); animation: drop-in .14s ease-out; }
+    .tools option { padding: .55rem .7rem; border-radius: 5px; color: #c9c9cf; font-size: .92rem; }
+    .tools option:is(:hover, :focus) { background: rgb(255 255 255 / .06); color: #fff; }
+    .tools option::checkmark { order: 1; margin-left: auto; color: var(--accent); }
+  }
 
   .list { display: grid; gap: 10px; }
   .row { display: grid; grid-template-columns: 80px 1fr auto; align-items: center; gap: 1.1rem; padding: .8rem 1rem .8rem .8rem; border: 1px solid var(--edge); border-radius: 8px; background: var(--panel); }
@@ -190,9 +205,11 @@ const library = await loadLibrary().catch(() => ({ commit: "main", mods: [] }));
   .mod h1 { font-size: 1.8rem; font-weight: 800; }
   .mod .votes { justify-self: start; }
   .columns { display: grid; grid-template-columns: minmax(0, 1fr) 300px; align-items: start; gap: 1.2rem; padding-top: 1rem; }
-  .tabs { display: inline-flex; margin-bottom: 1rem; padding: .3rem; border: 1px solid var(--edge); border-radius: 999px; background: #18181c; }
-  .tabs button { padding: .55rem 1rem; border: 0; border-radius: 999px; background: none; color: #fff; font-size: .85rem; font-weight: 700; }
-  .tabs [aria-selected="true"] { background: rgb(167 123 255 / .22); color: var(--accent); }
+  .tabs { position: relative; isolation: isolate; display: inline-grid; grid-template-columns: 1fr 1fr; margin-bottom: 1rem; padding: .3rem; border: 1px solid var(--edge); border-radius: 999px; background: #18181c; }
+  .tabs::before { content: ""; position: absolute; inset: .3rem auto .3rem .3rem; z-index: -1; width: calc(50% - .3rem); border-radius: 999px; background: rgb(167 123 255 / .22); transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
+  .tabs:has(:last-child[aria-selected="true"])::before { transform: translateX(100%); }
+  .tabs button { padding: .55rem 1rem; border: 0; border-radius: 999px; background: none; color: #fff; font-size: .85rem; font-weight: 700; transition: color .25s; }
+  .tabs [aria-selected="true"] { color: var(--accent); }
   .panel, aside section { border: 1px solid var(--edge); border-radius: 8px; background: var(--panel); }
   .panel { padding: 1.4rem; }
   .panel ol { margin: 0; padding: 0; list-style: none; }

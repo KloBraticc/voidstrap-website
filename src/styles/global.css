@@ -45,6 +45,8 @@ button { cursor: pointer; }
 .votes button[aria-pressed="true"] { background: rgb(167 123 255 / .14); color: var(--accent); }
 .votes button:disabled { opacity: .6; cursor: not-allowed; }
 
+@keyframes drop-in { from { opacity: 0; transform: translateY(-6px); } }
+
 @view-transition { navigation: auto; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .1s; }
 
