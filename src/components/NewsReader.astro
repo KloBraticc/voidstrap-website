@@ -63,6 +63,7 @@ import Icon from "./Icon.astro";
   dialog { width: min(680px, 100% - 28px); max-height: calc(100dvh - 28px); padding: 0; border: 1px solid var(--edge); border-radius: 10px; background: #202024; color: #fff; box-shadow: 0 24px 60px rgb(0 0 0 / .6); animation: drop-in .18s ease-out; }
   dialog::backdrop { background: rgb(0 0 0 / .6); }
   header { position: relative; isolation: isolate; display: grid; align-content: end; justify-items: start; gap: .6rem; min-height: 130px; padding: 1.2rem 1.5rem; background: linear-gradient(120deg, transparent 30%, rgb(167 123 255 / .45)); }
+  header, footer { user-select: none; -webkit-user-select: none; }
   header:has(img:not([hidden])) { min-height: 210px; }
   header::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgb(0 0 0 / .88), rgb(0 0 0 / .45) 55%, rgb(0 0 0 / .05)); }
   header:has(img[hidden])::before { display: none; }
@@ -70,7 +71,7 @@ import Icon from "./Icon.astro";
   h2 { font: 700 1.5rem/1.25 var(--sans); letter-spacing: -.01em; }
   dialog > p { padding: 1.2rem 1.5rem; color: #e4e4ea; font-size: .95rem; white-space: pre-line; overflow-wrap: anywhere; }
   footer form { margin-left: auto; }
-  footer { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .9rem 1.5rem 1rem; border-top: 1px solid var(--edge); background: #1a1a1d; }
+  footer { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .9rem 1.5rem 1rem; border-top: 1px solid var(--edge); background: #1a1a1d; }
   button { border: 1px solid var(--edge); border-radius: 6px; background: #2d2d32; color: #fff; }
   button:hover { background: #3a3a40; }
   .close { height: 36px; padding: 0 1rem; font-size: .9rem; }

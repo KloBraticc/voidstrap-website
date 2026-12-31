@@ -122,9 +122,10 @@
     const widget = button.parentElement;
     const id = widget.dataset.vote;
     const value = Number(button.value);
-    const host = button.closest("dialog") || document.body;
+    const dialog = button.closest("dialog");
+    const host = dialog?.querySelector("footer") || document.body;
     if (voting.parentElement !== host) host.append(voting);
-    host.addEventListener("close", () => say(""), { once: true });
+    dialog?.addEventListener("close", () => say(""), { once: true });
     widget.dataset.busy = "true";
     say("");
     draw(id);
@@ -146,7 +147,8 @@
 
 <style>
   #voting { position: fixed; right: 1rem; bottom: 1rem; z-index: 50; }
-  :global(dialog) > #voting { position: static; padding: 0 1.5rem; }
-  :global(dialog) > #voting > * { margin-bottom: 1rem; }
-  p { max-width: 26rem; padding: .7rem 1rem; border: 1px solid #5a2a2a; border-radius: 8px; background: #221314; color: #ffb5b5; font-size: .85rem; }
+  p { max-width: 26rem; padding: .7rem 1rem; border: 1px solid #5a2a2a; border-radius: 8px; background: #2a1719; color: #ffb5b5; font-size: .85rem; }
+  :global(footer) > #voting { position: absolute; inset: auto 0 100%; }
+  :global(footer) > #voting div { margin: 0 1.5rem .8rem; }
+  :global(footer) > #voting p { max-width: none; padding-inline: 1.5rem; border-width: 1px 0 0; border-radius: 0; }
 </style>
