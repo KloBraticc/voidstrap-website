@@ -16,7 +16,7 @@ const SIZE = 8;
     <Cover title="Changelog" line="Every Voidstrap release and what changed in it." />
     <div class="wrap">
       <Browse kinds={[["feature", "Features"], ["improvement", "Improvements"], ["fix", "Fixes"]]} />
-      <div class="releases" id="releases" data-size={SIZE} set:html={String(renderReleases(releases, SIZE))} />
+      <div class="releases" id="releases" data-open-each="3" data-size={SIZE} set:html={String(renderReleases(releases, SIZE))} />
       <Pager />
       <DownloadBanner />
     </div>

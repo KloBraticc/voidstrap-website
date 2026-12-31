@@ -22,7 +22,7 @@ const release = releases.find(({ url }) => post.links.some((link) => link.url ==
 <Base title={`${post.title} | Voidstrap news`} description={post.body} image={post.image || undefined}>
   <main data-pictures={encodeURIComponent(JSON.stringify(pictures))}>
     <header data-part="cover" set:html={String(cover)} />
-    <div class="wrap story">
+    <div class="wrap story" data-open-each="2">
       <article data-part="text" set:html={String(text)} />
       <aside data-part="facts" set:html={String(facts)} />
       {release && <Fragment set:html={String(renderRelease(release))} />}

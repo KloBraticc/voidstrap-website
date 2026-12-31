@@ -45,6 +45,7 @@ Voting works in `npm run preview` after `npx wrangler d1 migrations apply voidst
 | Icons | `src/data/icons.js` |
 | Text and look of a page | `src/pages` |
 | Colors, fonts and buttons | `src/styles/global.css` |
+| Opening animations | `src/styles/opening.css`. `data-open` makes an element rise when the page opens, `data-open="2"` two steps later, and `data-open-each` does it for its children one by one |
 | News posts | [VoidstrapNews-](https://github.com/KloBraticc/VoidstrapNews-), they appear by themselves |
 | Changelog | The [release notes](https://github.com/KloBraticc/Voidstrap/releases) on GitHub, they appear by themselves |
 | Mods | [voidstrap-mods-library](https://github.com/KloBraticc/voidstrap-mods-library), they appear by themselves |

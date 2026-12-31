@@ -86,23 +86,23 @@ const row = (mod, commit) => html`
 const renderList = ({ mods, commit }) => html`
 <h1 class="hidden">Mods library</h1>
 <form class="library" id="filters">
-  <div class="filters">
+  <div class="filters" data-open>
     ${FILTERS.map(([name, title, options]) => html`<fieldset><legend>${title}</legend>${options.map(([value, label]) => html`<label><input type="radio" name="${name}" value="${value}"${!value && html` checked`}>${label}</label>`)}</fieldset>`)}
   </div>
   <div class="results">
-    <div class="tools">
+    <div class="tools" data-open="1">
       <input type="search" name="query" placeholder="Search mods" aria-label="Search mods" autocomplete="off">
       <select name="sort" aria-label="Sort mods">${SORTS.map(([value, label]) => html`<option value="${value}">${label}</option>`)}</select>
     </div>
-    <ul class="list">${[...mods].sort(byFeatured).map((mod) => row(mod, commit))}</ul>
+    <ul class="list" data-open-each="2">${[...mods].sort(byFeatured).map((mod) => row(mod, commit))}</ul>
     <p class="note" id="empty" hidden>No mods match your search and filters.</p>
   </div>
 </form>`;
 
 const renderMod = (mod, commit) => html`
 <article class="mod" id="mod" data-name="${mod.name}" data-id="${mod.id}" data-version="${mod.version}" data-commit="${commit}">
-  <a class="back" href="/mods">${icon("back")}Back to the library</a>
-  <header>
+  <a class="back" href="/mods" data-open>${icon("back")}Back to the library</a>
+  <header data-open>
     ${picture(mod, commit)}
     <div class="info">
       <h1>${mod.name}</h1>
@@ -112,7 +112,7 @@ const renderMod = (mod, commit) => html`
     </div>
     <a class="btn accent" href="voidstrap://mods/install/${mod.id}" title="Opens Voidstrap and installs this mod">Install</a>
   </header>
-  <div class="columns">
+  <div class="columns" data-open-each="1">
     <div>
       <div class="tabs" role="tablist" aria-label="Mod information">
         <button type="button" role="tab" id="changelog-tab" aria-controls="changelog" aria-selected="true">Changelog</button>

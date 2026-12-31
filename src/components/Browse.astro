@@ -3,7 +3,7 @@ import Pager from "./Pager.astro";
 
 const { kinds } = Astro.props;
 ---
-<form id="browse" autocomplete="off">
+<form id="browse" autocomplete="off" data-open="2">
   <fieldset>
     <legend class="hidden">Show</legend>
     {[["", "All"], ...kinds].map(([value, label]) => <label><input type="radio" name="kind" value={value} checked={!value} />{label}</label>)}

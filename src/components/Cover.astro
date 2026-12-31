@@ -5,8 +5,8 @@ const { title, line, image } = Astro.props;
 ---
 <header>
   <Backdrop image={image} />
-  <h1>{title}</h1>
-  <p>{line}</p>
+  <h1 data-open>{title}</h1>
+  <p data-open="1">{line}</p>
 </header>
 
 <style>

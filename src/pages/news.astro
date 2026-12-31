@@ -18,7 +18,7 @@ const { posts, pictures } = await buildNews();
     <Cover title="News" line="Releases and announcements, newest first." image={cover} />
     <div class="wrap">
       <Browse kinds={[["release", "Releases"], ["announcement", "Announcements"]]} />
-      <div class="posts" id="posts" data-size={SIZE} data-pictures={encodeURIComponent(JSON.stringify(pictures))} set:html={String(renderNews(posts, pictures, SIZE))} />
+      <div class="posts" id="posts" data-open-each="3" data-size={SIZE} data-pictures={encodeURIComponent(JSON.stringify(pictures))} set:html={String(renderNews(posts, pictures, SIZE))} />
       <Pager />
       <DownloadBanner />
     </div>

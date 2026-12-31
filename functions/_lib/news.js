@@ -68,7 +68,7 @@ export function renderPost(post, posts, pictures) {
   return {
     cover: html`
 ${scene(post, posts, pictures, true)}
-<div>
+<div data-open-each>
   <p class="kind">${kindOf(post)}</p>
   <h1>${post.title}</h1>
   <p>Written by ${AUTHOR}</p>

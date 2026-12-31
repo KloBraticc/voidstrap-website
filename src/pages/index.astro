@@ -37,16 +37,16 @@ const about = {
     <section class="hero">
       <Backdrop />
       <h1 class="hidden">Voidstrap</h1>
-      <p class="tag">Another day of a Corestrap (formerly Bloxstrap) fork, <em>just with way more control.</em></p>
-      <div class="row">
+      <p class="tag" data-open>Another day of a Corestrap (formerly Bloxstrap) fork, <em>just with way more control.</em></p>
+      <div class="row" data-open="1">
         <a class="btn accent" href={links.releases} rel="noopener noreferrer"><Icon name="download" />Download</a>
         <button type="button" class="btn" id="install-open"><Icon name="terminal" />Install command</button>
       </div>
-      <div class="row chips">
+      <div class="row chips" data-open="2">
         <a class="btn chip" href={links.github} rel="noopener noreferrer"><Icon name="github" />GitHub</a>
         <a class="btn chip" href={links.contributors} rel="noopener noreferrer"><Icon name="contributors" />Contributors</a>
       </div>
-      <ul class="platforms" aria-label="Available for">
+      <ul class="platforms" aria-label="Available for" data-open="3">
         {[["windows", "Windows"], ["apple", "macOS"], ["linux", "Linux"], ["android", "Android"]].map(([icon, name]) => <li><Icon name={icon} /><span class="hidden">{name}</span></li>)}
       </ul>
     </section>

@@ -1,6 +1,7 @@
 ---
 import { Font } from "astro:assets";
 import "../styles/global.css";
+import "../styles/opening.css";
 import Footer from "../components/Footer.astro";
 import Topbar from "../components/Topbar.astro";
 import { site } from "../data/site.js";
@@ -40,6 +41,8 @@ const address = new URL(Astro.url.pathname.replace(/\.html$/, "").replace(/\/ind
     <slot />
     {bars && <Footer />}
     <script>
+      import "../scripts/opening.js";
+
       if (location.hostname === "voidstrapp.pages.dev") {
         addEventListener("load", () => setTimeout(() => {
           const beacon = document.createElement("script");
