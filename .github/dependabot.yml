@@ -4,11 +4,27 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    groups:
+      website:
+        patterns: ["*"]
   - package-ecosystem: npm
     directory: /wiki
     schedule:
       interval: weekly
+    groups:
+      wiki:
+        patterns: ["*"]
   - package-ecosystem: cargo
     directory: /server
     schedule:
       interval: weekly
+    groups:
+      server:
+        patterns: ["*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
