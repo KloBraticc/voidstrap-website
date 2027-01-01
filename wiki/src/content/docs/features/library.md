@@ -14,6 +14,7 @@ Click a game to see its servers, badges, store, subplaces, reviews and which fri
 Pick a game with more than 65,000 visits and vote for it.
 
 - You get **one vote a month**, and you can't change it.
+- The winner sits out the next month, then it can win again.
 - You finish the vote in your browser.
 - Voting closes 48 hours before the month ends. Months follow UTC time.
 

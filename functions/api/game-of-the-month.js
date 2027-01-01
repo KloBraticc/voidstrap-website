@@ -17,6 +17,19 @@ const POPULAR_URL = "https://apis.roblox.com/explore-api/v1/get-sort-content?sor
 const DETAIL_URL = "https://games.roblox.com/v1/games?universeIds=";
 const ICON_URL = "https://thumbnails.roblox.com/v1/games/icons?size=150x150&format=Png&isCircular=false&universeIds=";
 const RANKING = "SELECT universe_id, place_id, name, votes FROM gotm_games WHERE month = ? AND votes > 0 ORDER BY votes DESC, reached_at, universe_id LIMIT ?";
+const WINNER = `
+  WITH RECURSIVE winners (month, universe_id) AS (
+    SELECT strftime('%Y-%m', MIN(month) || '-01', '-1 month'), NULL FROM gotm_games
+    UNION ALL
+    SELECT strftime('%Y-%m', winners.month || '-01', '+1 month'), (
+      SELECT universe_id FROM gotm_games
+      WHERE month = strftime('%Y-%m', winners.month || '-01', '+1 month') AND votes > 0 AND universe_id IS NOT winners.universe_id
+      ORDER BY votes DESC, reached_at, universe_id LIMIT 1
+    )
+    FROM winners WHERE winners.month < ?1
+  )
+  SELECT universe_id, place_id, name, votes FROM gotm_games
+  WHERE month = ?1 AND universe_id = (SELECT universe_id FROM winners WHERE month = ?1)`;
 
 const icons = new Map();
 const details = new Map();
@@ -74,15 +87,18 @@ async function loadIcons(ids) {
 
 const toGame = (row) => ({ id: row.universe_id, placeId: row.place_id, name: row.name, votes: row.votes });
 
-async function getRanking(env, month, limit) {
-  const memo = rankings.get(month);
-  if (memo && memo.limit >= limit && Date.now() - memo.at < RANKING_TTL) return [...memo.rows];
-  const { results } = await env.MOD_VOTES.prepare(RANKING).bind(month, limit).all();
+async function remembered(key, statement) {
+  const memo = rankings.get(key);
+  if (memo && Date.now() - memo.at < RANKING_TTL) return [...memo.rows];
+  const { results } = await statement.all();
   const rows = (results || []).map(toGame);
   if (rankings.size > 4) rankings.clear();
-  rankings.set(month, { at: Date.now(), limit, rows });
+  rankings.set(key, { at: Date.now(), rows });
   return [...rows];
 }
+
+const getRanking = (env, month) => remembered(month, env.MOD_VOTES.prepare(RANKING).bind(month, RANKING_SIZE));
+const getWinner = async (env, month) => (await remembered(`winner:${month}`, env.MOD_VOTES.prepare(WINNER).bind(month)))[0] || null;
 
 async function getRanked(env, month, id) {
   const { results } = await env.MOD_VOTES.prepare("SELECT universe_id, place_id, name, votes FROM gotm_games WHERE month = ? AND universe_id = ?").bind(month, id).all();
@@ -112,19 +128,19 @@ export async function onRequestGet(context) {
   try {
     const now = Date.now();
     const cycle = cycleAt(now);
-    const [winners, mine] = await Promise.all([
-      getRanking(env, cycle.locked ? cycle.month : cycle.previous, 1),
+    const [winner, mine] = await Promise.all([
+      getWinner(env, cycle.locked ? cycle.month : cycle.previous),
       votedByReceipt(request, env, cycle.month).then(async (id) => id ?? votedByNetwork(env, cycle.month, await voterOf(request, env, `gotm:${cycle.month}`)))
     ]);
-    const winner = winners[0] || null;
     const wanted = Number(new URL(request.url).searchParams.get("game"));
     const picked = isId(wanted) && !cycle.locked ? (await getDetails([wanted]).catch(() => new Map())).get(wanted) || null : null;
     let games = [];
     if (!cycle.locked) {
-      const [suggested, ranking] = await Promise.all([cached(context, "gotm-popular", loadPopular, POPULAR_SECONDS).catch(() => []), getRanking(env, cycle.month, RANKING_SIZE)]);
+      const [suggested, standings] = await Promise.all([cached(context, "gotm-popular", loadPopular, POPULAR_SECONDS).catch(() => []), getRanking(env, cycle.month)]);
+      const ranking = standings.filter((game) => game.id !== winner?.id);
       if (mine && !ranking.some((game) => game.id === mine)) ranking.push(...await getRanked(env, cycle.month, mine));
       const ranked = new Set(ranking.map((game) => game.id));
-      const extra = suggested.filter((id) => !ranked.has(id));
+      const extra = suggested.filter((id) => !ranked.has(id) && id !== winner?.id);
       const known = await getDetails([...ranked, ...extra]).catch(() => new Map());
       games = [
         ...ranking.map((game) => ({ visits: 0, ...game, ...known.get(game.id) })),
@@ -166,6 +182,7 @@ export async function onRequestPost(context) {
     const body = await readBody(request);
     if (!body || !isId(body.universeId)) return fail(400, "Invalid request.");
     if (await votedByReceipt(request, env, cycle.month) || await votedByNetwork(env, cycle.month, voter)) return fail(409, "You already voted this month.");
+    if ((await getWinner(env, cycle.previous))?.id === body.universeId) return fail(422, "This game won last month. It can win again next month.");
     if (!(await humanVerified(request, env, body.token, "gotm"))) return fail(403, "Verification failed. Please try again.");
     const minute = await bump(env, "gotm-minute", Math.floor(Date.now() / 60000)).first();
     if ((minute?.count || 0) > VOTES_PER_MINUTE) return fail(429, "Voting is busy right now. Please try again in a few minutes.");

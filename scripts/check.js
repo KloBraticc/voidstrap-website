@@ -14,6 +14,7 @@ const APP = { "User-Agent": "Voidstrap/2.0.0.0" };
 const SUBMIT = { ...BROWSER, Origin: SITE, "Content-Type": "application/json", "Sec-Fetch-Mode": "cors", "Sec-Fetch-Site": "same-origin" };
 const MOD = "1/example";
 const GAME = { id: 7, rootPlaceId: 70, name: "Example", visits: 100000 };
+const RIVAL = { id: 8, rootPlaceId: 80, name: "Rival", visits: 90000 };
 
 const read = (path) => readFileSync(path, "utf8");
 
@@ -58,13 +59,14 @@ function createApi() {
   };
   const env = { MOD_VOTES: binding, VOTE_RATE_SECRET: "check", TURNSTILE_SITE_KEY: "site-key", TURNSTILE_SECRET: "secret" };
   const routes = { "/api/mod-votes": modVotes, "/api/game-of-the-month": gameOfTheMonth };
-  return async (path, { method = "GET", headers = APP, ip = "203.0.113.1", body } = {}) => {
+  const call = async (path, { method = "GET", headers = APP, ip = "203.0.113.1", body } = {}) => {
     const request = new Request(SITE + path, { method, headers: { ...headers, "CF-Connecting-IP": ip }, body: body && JSON.stringify(body) });
     const context = { request, env, waitUntil: () => {} };
     const handler = routes[new URL(request.url).pathname];
     const response = await guard({ ...context, next: () => handler[method === "POST" ? "onRequestPost" : "onRequestGet"](context) });
     return { status: response.status, headers: response.headers, data: await response.json() };
   };
+  return { call, database };
 }
 
 function fakeServices(verdict) {
@@ -72,7 +74,7 @@ function fakeServices(verdict) {
     ["voidstrap-mods-library", { commit: "main", mods: [{ id: MOD, name: "example" }, { id: "1/blocked", name: "blocked" }], blocked: [{ id: "1/blocked" }] }],
     ["VoidstrapNews-", { posts: [{ id: "2026-01-01-example", date: "2026-01-01", title: "Example" }] }],
     ["get-sort-content", { games: [{ universeId: GAME.id }] }],
-    ["games.roblox.com/v1/games?", { data: [GAME] }],
+    ["games.roblox.com/v1/games?", { data: [GAME, RIVAL] }],
     ["games/icons", { data: [{ targetId: GAME.id, state: "Completed", imageUrl: "https://tr.rbxcdn.com/icon" }] }],
     ["siteverify", verdict]
   ];
@@ -84,7 +86,7 @@ async function checkApi() {
   const verdict = { success: true, action: "vote", hostname: new URL(SITE).hostname };
   const token = "a".repeat(40);
   fakeServices(verdict);
-  const call = createApi();
+  const { call, database } = createApi();
 
   const votes = await call("/api/mod-votes");
   assert.equal(votes.status, 200);
@@ -121,6 +123,33 @@ async function checkApi() {
   assert.equal(locked.data.locked, true);
   assert.equal(locked.data.winner.name, "Example");
   assert.equal((await submit("/api/game-of-the-month", { universeId: GAME.id }, "203.0.113.6")).status, 423);
+
+  const voteFor = (game, ip) => submit("/api/game-of-the-month", { universeId: game.id }, ip);
+  Date.now = () => Date.UTC(2099, 6, 10);
+  const cooldown = await call("/api/game-of-the-month");
+  assert.deepEqual(Object.keys(cooldown.data), Object.keys(month.data));
+  assert.equal(cooldown.data.winner.id, GAME.id);
+  assert.deepEqual(cooldown.data.games, [], "Last month's winner is still listed");
+  assert.equal((await voteFor(GAME, "203.0.113.10")).status, 422);
+  assert.deepEqual((await voteFor(RIVAL, "203.0.113.10")).data, { universeId: RIVAL.id, votes: 1 });
+  const early = database.prepare("INSERT INTO gotm_votes (month, voter_id, universe_id) VALUES ('2099-07', ?, ?)");
+  for (const voter of ["a", "b", "c"]) early.run(voter, GAME.id);
+  Date.now = () => Date.UTC(2099, 6, 11);
+  assert.deepEqual((await call("/api/game-of-the-month")).data.games.map((game) => [game.id, game.votes]), [[RIVAL.id, 1]]);
+  Date.now = () => Date.UTC(2099, 6, 30, 12);
+  assert.equal((await call("/api/game-of-the-month")).data.winner.id, RIVAL.id, "A game won twice in a row");
+  Date.now = () => Date.UTC(2099, 7, 10);
+  const returned = await call("/api/game-of-the-month");
+  assert.equal(returned.data.winner.id, RIVAL.id);
+  assert.deepEqual(returned.data.games.map((game) => game.id), [GAME.id]);
+  assert.equal((await voteFor(RIVAL, "203.0.113.11")).status, 422);
+  assert.equal((await voteFor(GAME, "203.0.113.11")).status, 200);
+  Date.now = () => Date.UTC(2099, 7, 30, 12);
+  assert.equal((await call("/api/game-of-the-month")).data.winner.id, GAME.id, "A past winner could not win again");
+  Date.now = () => Date.UTC(2099, 9, 10);
+  const quiet = await call("/api/game-of-the-month");
+  assert.equal(quiet.data.winner, null);
+  assert.deepEqual(quiet.data.games.map((game) => game.id), [GAME.id]);
   Date.now = realNow;
 
   const visit = (path) => guard({ request: new Request(SITE + path, { headers: { ...BROWSER, "CF-Connecting-IP": "203.0.113.7" } }), next: () => new Response("") });

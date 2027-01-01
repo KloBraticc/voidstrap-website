@@ -73,10 +73,11 @@ import Base from "../layouts/Base.astro";
     if (!universeId && !mod) return say("This vote link is not valid.");
     const api = universeId ? "/api/game-of-the-month" : "/api/mod-votes";
     const response = await fetch(api + (universeId ? `?game=${universeId}` : ""), { cache: "no-store", signal: AbortSignal.timeout(8000) });
-    const { siteKey, locked, mine, picked } = response.ok ? await response.json() : {};
+    const { siteKey, locked, mine, picked, winner } = response.ok ? await response.json() : {};
     if (!siteKey) return say("Voting is turned off right now. You can close this window.");
     if (locked) return fail(423);
     if (mine) return fail(409);
+    if (universeId && winner?.id === universeId) return say(`${winner.name} won last month, so it sits out this month and can win again next month. You still have your vote. Close this window and pick another game.`);
     if (!window.chrome?.webview) {
       if (universeId) {
         if (!picked) return fail(404);

@@ -75,6 +75,7 @@ Write the notes with `## Added`, `## Improved`, `## Fixed` and `## Removed`, and
 - Each network has one vote per mod. The server only stores a keyed hash of the network address, never the address or a location.
 - A vote link opened outside the app asks first, so a shared link cannot spend someone's vote.
 - Game of the Month follows UTC months. Voting closes 48 hours before the month ends, a vote cannot be changed, ties go to the game that got there first, and a game needs more than 65,000 visits, which the server reads from Roblox.
+- The winner sits out the next month and can win again after that. The server leaves it out of the list, refuses votes for it and skips it when it picks the winner, so old app versions follow the rule too.
 - The voter hash of Game of the Month uses a different key every month, so votes cannot be linked between months or to mod votes.
 
 The app reads both addresses with the User-Agent `Voidstrap/<version>` and opens `/vote`, which ends on `/vote/done` with the result in the address. `npm run check` fails when that changes.
