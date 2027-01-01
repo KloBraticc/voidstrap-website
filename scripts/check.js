@@ -7,6 +7,7 @@ import * as modVotes from "../functions/api/mod-votes.js";
 import { readNotes, renderReleases } from "../functions/_lib/changelog.js";
 import { parse } from "../functions/_lib/invite.js";
 import { renderNews, renderPost } from "../functions/_lib/news.js";
+import { hmac } from "../functions/_lib/voting.js";
 
 const SITE = "https://voidstrapp.pages.dev";
 const BROWSER = { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/143.0.0.0 Safari/537.36", "Accept-Language": "en" };
@@ -131,7 +132,11 @@ async function checkApi() {
   assert.equal(cooldown.data.winner.id, GAME.id);
   assert.deepEqual(cooldown.data.games, [], "Last month's winner is still listed");
   assert.equal((await voteFor(GAME, "203.0.113.10")).status, 422);
-  assert.deepEqual((await voteFor(RIVAL, "203.0.113.10")).data, { universeId: RIVAL.id, votes: 1 });
+  const receipt = async (id) => ({ Cookie: `__Host-gotm=2099-07.${id}.${await hmac("check", "gotm-receipt", `2099-07.${id}`)}` });
+  assert.equal((await call("/api/game-of-the-month", { headers: { ...APP, ...await receipt(GAME.id) } })).data.mine, null, "A vote for the resting winner still counts as used");
+  assert.equal((await call("/api/game-of-the-month", { headers: { ...APP, ...await receipt(RIVAL.id) } })).data.mine, RIVAL.id);
+  assert.equal((await submit("/api/game-of-the-month", { universeId: RIVAL.id }, "203.0.113.12", { ...SUBMIT, ...await receipt(RIVAL.id) })).status, 409);
+  assert.deepEqual((await submit("/api/game-of-the-month", { universeId: RIVAL.id }, "203.0.113.10", { ...SUBMIT, ...await receipt(GAME.id) })).data, { universeId: RIVAL.id, votes: 1 });
   const early = database.prepare("INSERT INTO gotm_votes (month, voter_id, universe_id) VALUES ('2099-07', ?, ?)");
   for (const voter of ["a", "b", "c"]) early.run(voter, GAME.id);
   Date.now = () => Date.UTC(2099, 6, 11);

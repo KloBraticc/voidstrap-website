@@ -120,6 +120,11 @@ async function votedByNetwork(env, month, voter) {
   return row ? row.universe_id : null;
 }
 
+async function votedGame(request, env, month, voter, resting) {
+  const receipt = await votedByReceipt(request, env, month);
+  return receipt && receipt !== resting ? receipt : votedByNetwork(env, month, voter);
+}
+
 const withIcon = (game) => ({ ...game, icon: icons.get(game.id)?.url || null });
 
 export async function onRequestGet(context) {
@@ -128,10 +133,11 @@ export async function onRequestGet(context) {
   try {
     const now = Date.now();
     const cycle = cycleAt(now);
-    const [winner, mine] = await Promise.all([
+    const [winner, voter] = await Promise.all([
       getWinner(env, cycle.locked ? cycle.month : cycle.previous),
-      votedByReceipt(request, env, cycle.month).then(async (id) => id ?? votedByNetwork(env, cycle.month, await voterOf(request, env, `gotm:${cycle.month}`)))
+      voterOf(request, env, `gotm:${cycle.month}`)
     ]);
+    const mine = await votedGame(request, env, cycle.month, voter, cycle.locked ? null : winner?.id);
     const wanted = Number(new URL(request.url).searchParams.get("game"));
     const picked = isId(wanted) && !cycle.locked ? (await getDetails([wanted]).catch(() => new Map())).get(wanted) || null : null;
     let games = [];
@@ -181,8 +187,9 @@ export async function onRequestPost(context) {
     if (await rateLimited(env, client, context)) return fail(429, "Too many votes. Please try again later.");
     const body = await readBody(request);
     if (!body || !isId(body.universeId)) return fail(400, "Invalid request.");
-    if (await votedByReceipt(request, env, cycle.month) || await votedByNetwork(env, cycle.month, voter)) return fail(409, "You already voted this month.");
-    if ((await getWinner(env, cycle.previous))?.id === body.universeId) return fail(422, "This game won last month. It can win again next month.");
+    const resting = (await getWinner(env, cycle.previous))?.id;
+    if (await votedGame(request, env, cycle.month, voter, resting)) return fail(409, "You already voted this month.");
+    if (resting === body.universeId) return fail(422, "This game won last month. It can win again next month.");
     if (!(await humanVerified(request, env, body.token, "gotm"))) return fail(403, "Verification failed. Please try again.");
     const minute = await bump(env, "gotm-minute", Math.floor(Date.now() / 60000)).first();
     if ((minute?.count || 0) > VOTES_PER_MINUTE) return fail(429, "Voting is busy right now. Please try again in a few minutes.");
